@@ -10,10 +10,30 @@ resources:
         project: ecommerce-analytics
         environment: ${var.environment}
       max_concurrent_runs: 1
+      performance_target: STANDARD
       tasks:
         - task_key: platform_smoke_test
           notebook_task:
             notebook_path: ../src/notebooks/platform_smoke_test.py
             base_parameters:
               catalog: ${var.catalog}
+              landing_path: ${var.landing_path}
+
+    dataset_profiling:
+      name: ecommerce-dataset-profiling-${var.environment}
+      description: >
+        One-off profiling of the raw Kaggle CSV files in the landing zone.
+        Prints aggregate statistics only (no raw rows). Results drive the
+        Bronze/Silver design decisions (schema, deduplication key, quarantine
+        rules, SCD decision).
+      tags:
+        project: ecommerce-analytics
+        environment: ${var.environment}
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      tasks:
+        - task_key: dataset_profiling
+          notebook_task:
+            notebook_path: ../src/notebooks/dataset_profiling.py
+            base_parameters:
               landing_path: ${var.landing_path}
