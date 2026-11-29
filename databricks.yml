@@ -1,0 +1,29 @@
+# =============================================================================
+# Databricks Asset Bundle: E-Commerce Analytics Platform
+#
+# Targets (environments) are defined in environments/*.yml and resources
+# (jobs, pipelines) in resources/*.yml. Environment-specific values are set
+# only through the variables below; nothing environment-specific is hardcoded
+# in resources.
+# =============================================================================
+bundle:
+  name: ecommerce-analytics-platform
+
+include:
+  - resources/*.yml
+  - environments/*.yml
+
+workspace:
+  host: https://adb-7405608691248921.1.azuredatabricks.net
+
+variables:
+  environment:
+    description: Environment name (dev, staging, prod); set per target.
+  catalog:
+    description: Unity Catalog catalog for this environment; set per target.
+  landing_path:
+    description: ADLS Gen2 path of the raw source files (external location el_ecommerce_landing).
+    default: abfss://landing@sanvidatabricks.dfs.core.windows.net/source/kaggle_ecommerce_behavior/
+  service_principal_application_id:
+    description: Application (client) ID of service principal sp-ecommerce-analytics (not a secret).
+    default: 44c20876-5ec2-4c7d-b71a-140723a4cca3

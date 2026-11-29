@@ -1,0 +1,9 @@
+# Development: deployed by a developer, resources prefixed with the user's
+# name, schedules paused, runs as the deploying developer.
+targets:
+  dev:
+    mode: development
+    default: true
+    variables:
+      environment: dev
+      catalog: ecommerce_analytics_dev
