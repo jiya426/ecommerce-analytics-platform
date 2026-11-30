@@ -37,3 +37,29 @@ resources:
             notebook_path: ../src/notebooks/dataset_profiling.py
             base_parameters:
               landing_path: ${var.landing_path}
+
+    landing_replay:
+      name: ecommerce-landing-replay-${var.environment}
+      description: >
+        Test harness: releases the held-out day (real source events) into the
+        landing volume one hour at a time, to exercise incremental streaming
+        and measure data freshness. action=prepare once, then action=release.
+      tags:
+        project: ecommerce-analytics
+        environment: ${var.environment}
+      max_concurrent_runs: 1
+      performance_target: STANDARD
+      parameters:
+        - name: action
+          default: release
+        - name: hours_per_release
+          default: "1"
+      tasks:
+        - task_key: landing_replay
+          notebook_task:
+            notebook_path: ../src/notebooks/landing_replay.py
+            base_parameters:
+              source_file: ${var.landing_path}2019-Nov.csv
+              volume_root: /Volumes/${var.catalog}/bronze_layer/landing_zone
+              holdout_start: ${var.replay_holdout_start}
+              holdout_end: ${var.replay_holdout_end}

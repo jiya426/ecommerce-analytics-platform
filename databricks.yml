@@ -27,3 +27,9 @@ variables:
   service_principal_application_id:
     description: Application (client) ID of service principal sp-ecommerce-analytics (not a secret).
     default: 44c20876-5ec2-4c7d-b71a-140723a4cca3
+  replay_holdout_start:
+    description: Start (inclusive) of the source day held out of the Bronze backfill and replayed as streaming arrivals.
+    default: "2019-11-30 00:00:00"
+  replay_holdout_end:
+    description: End (exclusive) of the held-out replay day.
+    default: "2019-12-01 00:00:00"
