@@ -8,6 +8,7 @@ resources:
       channel: CURRENT
       continuous: false
       configuration:
+        spark.sql.session.timeZone: UTC
         ecommerce.src_path: ${workspace.file_path}/src
         ecommerce.source_path: ${var.landing_path}
         ecommerce.incoming_path: /Volumes/${var.catalog}/bronze_layer/landing_zone/incoming/
