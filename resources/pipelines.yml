@@ -1,0 +1,17 @@
+resources:
+  pipelines:
+    ecommerce_medallion:
+      name: ecommerce-medallion-${var.environment}
+      catalog: ${var.catalog}
+      schema: bronze_layer
+      serverless: true
+      channel: CURRENT
+      continuous: false
+      configuration:
+        ecommerce.src_path: ${workspace.file_path}/src
+        ecommerce.source_path: ${var.landing_path}
+        ecommerce.incoming_path: /Volumes/${var.catalog}/bronze_layer/landing_zone/incoming/
+        ecommerce.replay_holdout_start: ${var.replay_holdout_start}
+      libraries:
+        - file:
+            path: ../src/dlt_pipelines/streaming_pipeline.py
