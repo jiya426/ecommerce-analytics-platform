@@ -98,9 +98,7 @@ def standardize_events(bronze: DataFrame) -> DataFrame:
             "event_date": F.to_date(event_ts),
             "event_type": event_type,
             "category_code": F.coalesce(category_code, F.lit(UNKNOWN)),
-            "category_level1": F.coalesce(
-                F.split(category_code, r"\.").getItem(0), F.lit(UNKNOWN)
-            ),
+            "category_level1": F.coalesce(F.split(category_code, r"\.").getItem(0), F.lit(UNKNOWN)),
             "is_category_known": category_code.isNotNull(),
             "brand": F.coalesce(brand, F.lit(UNKNOWN)),
             "is_brand_known": brand.isNotNull(),
@@ -130,6 +128,4 @@ def silver_sequence() -> Column:
     Further fields make the choice deterministic for the few duplicate groups
     whose other attributes differ (profiling: 5 groups, 11 rows).
     """
-    return F.struct(
-        "bronze_ingestion_timestamp", "source_file", "price", "category_id", "brand"
-    )
+    return F.struct("bronze_ingestion_timestamp", "source_file", "price", "category_id", "brand")
