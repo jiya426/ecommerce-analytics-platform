@@ -1,0 +1,60 @@
+# Continuous deployment with Databricks Asset Bundles.
+#   push to main   -> deploy to staging, then run the post-deployment smoke test
+#   tag v*.*.*     -> deploy to prod (GitHub environment "prod" requires approval),
+#                     then run the smoke test
+# Authentication: the service principal via GitHub OIDC federation
+# (Microsoft Entra workload identity). No secret is stored in GitHub.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Bundle target to deploy
+        type: choice
+        options: [staging, prod]
+        default: staging
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to ${{ github.event_name == 'workflow_dispatch' && inputs.target || (startsWith(github.ref, 'refs/tags/') && 'prod' || 'staging') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (startsWith(github.ref, 'refs/tags/') && 'prod' || 'staging') }}
+    env:
+      TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (startsWith(github.ref, 'refs/tags/') && 'prod' || 'staging') }}
+      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
+      DATABRICKS_AUTH_TYPE: github-oidc-azure
+      ARM_CLIENT_ID: ${{ vars.ARM_CLIENT_ID }}
+      ARM_TENANT_ID: ${{ vars.ARM_TENANT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: databricks/setup-cli@main
+
+      - name: Show deploying identity
+        run: databricks current-user me --output json | jq -r '.userName // .displayName'
+
+      - name: Validate
+        run: databricks bundle validate -t "$TARGET"
+
+      - name: Deploy
+        run: databricks bundle deploy -t "$TARGET"
+
+      - name: Post-deployment smoke test
+        run: databricks bundle run platform_smoke_test -t "$TARGET"
+
+      - name: Deployment summary
+        if: always()
+        run: databricks bundle summary -t "$TARGET"
