@@ -16,3 +16,5 @@ targets:
     variables:
       environment: prod
       catalog: ecommerce_analytics_prod
+      run_quality_probe: "false"
+      expect_dev_access_denied: "true"

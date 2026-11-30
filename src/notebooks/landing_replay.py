@@ -6,7 +6,8 @@
 # MAGIC of the Bronze backfill and released here, one hour of events per file.
 # MAGIC
 # MAGIC * `action=prepare`: split the held-out day from the source CSV into one
-# MAGIC   folder per hour under `<volume>/pending/` (run once).
+# MAGIC   folder per hour under `<volume>/pending/`. Idempotent: does nothing if
+# MAGIC   the replay was already prepared.
 # MAGIC * `action=release`: copy the next `hours_per_release` hour(s) into
 # MAGIC   `<volume>/incoming/`, where Auto Loader picks them up. Copying (not moving)
 # MAGIC   gives each released file a fresh creation time, so freshness is measured
@@ -66,10 +67,8 @@ if action == "prepare":
     if not source_file.startswith("abfss://"):
         raise ValueError(f"source_file must be an abfss:// path, got {source_file!r}")
     if path_exists(PENDING) or path_exists(INCOMING):
-        raise RuntimeError(
-            f"{PENDING} or {INCOMING} already exists; replay was prepared before. "
-            "Remove both folders before preparing again."
-        )
+        print(f"Replay already prepared ({PENDING} or {INCOMING} exists); nothing to do.")
+        dbutils.notebook.exit("ALREADY_PREPARED")
     as_text = T.StructType([T.StructField(c, T.StringType(), True) for c in SOURCE_COLUMNS])
     held_out = (
         spark.read.format("csv").option("header", "true").schema(as_text).load(source_file)

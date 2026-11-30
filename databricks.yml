@@ -33,3 +33,15 @@ variables:
   replay_holdout_end:
     description: End (exclusive) of the held-out replay day.
     default: "2019-12-01 00:00:00"
+  expected_source_rows:
+    description: Total rows in the source CSV files (docs/dataset_profile.md); reconciliation target.
+    default: "109950743"
+  run_quality_probe:
+    description: Inject the data quality / schema evolution probe file before each orchestrated run (never in prod).
+    default: "false"
+  expect_dev_access_denied:
+    description: Integration tests assert that the running identity cannot access the dev catalog.
+    default: "false"
+  orchestration_schedule_status:
+    description: PAUSED or UNPAUSED for the hourly orchestration schedule.
+    default: PAUSED

@@ -67,6 +67,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: databricks/setup-cli@main
+        with:
+          version: 1.28.0
 
       - name: Validate all targets
         run: |

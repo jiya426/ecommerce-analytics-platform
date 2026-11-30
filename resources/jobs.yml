@@ -63,3 +63,86 @@ resources:
               volume_root: /Volumes/${var.catalog}/bronze_layer/landing_zone
               holdout_start: ${var.replay_holdout_start}
               holdout_end: ${var.replay_holdout_end}
+
+    medallion_orchestration:
+      name: ecommerce-medallion-orchestration-${var.environment}
+      description: >
+        End-to-end orchestration: make sure the replay source is prepared, land the
+        next hour of events, optionally inject the data quality / schema evolution
+        probe (dev and staging only), refresh the medallion pipeline, then run the
+        integration tests. Each task depends on the previous one; failed tasks are
+        retried once.
+      tags:
+        project: ecommerce-analytics
+        environment: ${var.environment}
+      max_concurrent_runs: 1
+      timeout_seconds: 7200
+      performance_target: STANDARD
+      schedule:
+        quartz_cron_expression: "0 0 * * * ?"
+        timezone_id: UTC
+        pause_status: ${var.orchestration_schedule_status}
+      tasks:
+        - task_key: prepare_replay_source
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 2400
+          notebook_task:
+            notebook_path: ../src/notebooks/landing_replay.py
+            base_parameters:
+              action: prepare
+              source_file: ${var.landing_path}2019-Nov.csv
+              volume_root: /Volumes/${var.catalog}/bronze_layer/landing_zone
+              holdout_start: ${var.replay_holdout_start}
+              holdout_end: ${var.replay_holdout_end}
+
+        - task_key: land_next_hour
+          depends_on:
+            - task_key: prepare_replay_source
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          timeout_seconds: 1200
+          notebook_task:
+            notebook_path: ../src/notebooks/landing_replay.py
+            base_parameters:
+              action: release
+              hours_per_release: "1"
+              source_file: ${var.landing_path}2019-Nov.csv
+              volume_root: /Volumes/${var.catalog}/bronze_layer/landing_zone
+              holdout_start: ${var.replay_holdout_start}
+              holdout_end: ${var.replay_holdout_end}
+
+        - task_key: inject_quality_probe
+          depends_on:
+            - task_key: land_next_hour
+          timeout_seconds: 600
+          notebook_task:
+            notebook_path: ../src/notebooks/inject_quality_probe.py
+            base_parameters:
+              enabled: ${var.run_quality_probe}
+              volume_root: /Volumes/${var.catalog}/bronze_layer/landing_zone
+              run_id: "{{job.run_id}}"
+
+        - task_key: refresh_medallion_pipeline
+          depends_on:
+            - task_key: inject_quality_probe
+          max_retries: 1
+          min_retry_interval_millis: 120000
+          timeout_seconds: 3600
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.ecommerce_medallion.id}
+            full_refresh: false
+
+        - task_key: integration_tests
+          depends_on:
+            - task_key: refresh_medallion_pipeline
+          timeout_seconds: 1800
+          notebook_task:
+            notebook_path: ../tests/integration/run_integration_tests.py
+            base_parameters:
+              catalog: ${var.catalog}
+              volume_root: /Volumes/${var.catalog}/bronze_layer/landing_zone
+              expected_source_rows: ${var.expected_source_rows}
+              probe_enabled: ${var.run_quality_probe}
+              expect_dev_access_denied: ${var.expect_dev_access_denied}
+              run_id: "{{job.run_id}}"

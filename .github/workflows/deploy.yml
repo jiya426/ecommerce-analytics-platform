@@ -1,7 +1,7 @@
 # Continuous deployment with Databricks Asset Bundles.
-#   push to main   -> deploy to staging, then run the post-deployment smoke test
-#   tag v*.*.*     -> deploy to prod (GitHub environment "prod" requires approval),
-#                     then run the smoke test
+#   push to main   -> deploy to staging, smoke test, then the orchestration job
+#                     (land data, refresh pipeline, integration tests)
+#   tag v*.*.*     -> same for prod (GitHub environment "prod" requires approval)
 # Authentication: the service principal via GitHub OIDC federation
 # (Microsoft Entra workload identity). No secret is stored in GitHub.
 name: Deploy
@@ -30,7 +30,7 @@ jobs:
   deploy:
     name: Deploy to ${{ github.event_name == 'workflow_dispatch' && inputs.target || (startsWith(github.ref, 'refs/tags/') && 'prod' || 'staging') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     environment: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (startsWith(github.ref, 'refs/tags/') && 'prod' || 'staging') }}
     env:
       TARGET: ${{ github.event_name == 'workflow_dispatch' && inputs.target || (startsWith(github.ref, 'refs/tags/') && 'prod' || 'staging') }}
@@ -42,6 +42,8 @@ jobs:
       - uses: actions/checkout@v4
 
       - uses: databricks/setup-cli@main
+        with:
+          version: 1.28.0
 
       - name: Show deploying identity
         run: databricks current-user me --output json | jq -r '.userName // .displayName'
@@ -54,6 +56,9 @@ jobs:
 
       - name: Post-deployment smoke test
         run: databricks bundle run platform_smoke_test -t "$TARGET"
+
+      - name: Orchestrated run with integration tests
+        run: databricks bundle run medallion_orchestration -t "$TARGET"
 
       - name: Deployment summary
         if: always()

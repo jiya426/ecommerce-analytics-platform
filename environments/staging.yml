@@ -16,3 +16,5 @@ targets:
     variables:
       environment: staging
       catalog: ecommerce_analytics_staging
+      run_quality_probe: "true"
+      expect_dev_access_denied: "true"

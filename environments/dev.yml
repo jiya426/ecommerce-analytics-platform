@@ -7,3 +7,5 @@ targets:
     variables:
       environment: dev
       catalog: ecommerce_analytics_dev
+      run_quality_probe: "true"
+      expect_dev_access_denied: "false"
