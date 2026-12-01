@@ -48,9 +48,15 @@ Routing the audit logs to Log Analytics is the standard enterprise pattern anywa
 |---|---|---|
 | Analyst reads `customer_metrics` | allowed (200, `generateTemporaryTableCredential`), values masked | `4.3-02_law-audit-analyst-events.png`, `4.2-05_analyst-masked-pii.png` |
 | Analyst reads `fact_events` | denied (403 `PERMISSION_DENIED`, `getTable`) and logged with identity, time, object | `4.3-02_law-audit-analyst-events.png` |
-| Denied access raises an alert | e-mail from `uc-denied-access` | `4.3-04_denied-access-alert-email.png` |
+| Denied access raises an alert | alert `uc-denied-access` fired and triggered action group `ag-ecommerce-alerts` | `4.3-04_denied-access-alert-fired.png`, `4.3-04b_alert-action-group-triggered.png` |
 | Pipeline monitor | `ALL MONITORING CHECKS PASSED`, rows in `pipeline_monitoring_log` | `4.3-05_pipeline-monitor.png` |
 
 Latency: diagnostic logs arrive about 15-30 minutes after the event, so the denied-access
 alert fires within roughly 30-45 minutes. This is acceptable for security review; a
 real-time block is already enforced by Unity Catalog itself (the access is denied).
+
+Known limitation (open): the action group's e-mail receiver stays *Pending* until the
+recipient clicks the Azure verification e-mail; that e-mail had not arrived at the time of
+testing, so alert e-mails were not delivered although the alert fired and the action group
+was triggered. Fix: resend verification from the action group and confirm, then use
+*Test action group*. The rule is disabled outside demos to save credit.

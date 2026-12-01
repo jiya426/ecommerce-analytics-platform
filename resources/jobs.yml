@@ -44,6 +44,31 @@ resources:
             base_parameters:
               landing_path: ${var.landing_path}
 
+    delta_optimization_benchmark:
+      name: ecommerce-delta-optimization-benchmark-${var.environment}
+      description: >
+        Dev-only performance benchmark: builds an unoptimised copy of October
+        Silver events, times three analytical queries, applies liquid clustering
+        (event_date, product_id) and OPTIMIZE FULL, re-times them, verifies
+        identical results and time travel, and runs VACUUM DRY RUN. The notebook
+        refuses to run outside the dev catalog.
+      tags:
+        project: ecommerce-analytics
+        environment: ${var.environment}
+      max_concurrent_runs: 1
+      timeout_seconds: 5400
+      performance_target: STANDARD
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
+      tasks:
+        - task_key: delta_optimization_benchmark
+          notebook_task:
+            notebook_path: ../src/notebooks/delta_optimization_benchmark.py
+            base_parameters:
+              catalog: ${var.catalog}
+              runs: "5"
+
     landing_replay:
       name: ecommerce-landing-replay-${var.environment}
       description: >

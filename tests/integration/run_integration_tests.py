@@ -30,17 +30,20 @@
 # MAGIC | IT-21 | Row filter attached to product_performance (category_level1) |
 # MAGIC | IT-22 | Column masks attached to customer_metrics user_id and email |
 # MAGIC | IT-23 | Running identity (owner/automation) sees real, unmasked user_ids |
+# MAGIC | IT-24 | Gold PK/FK declared; keys unique, not null; FK values exist |
 
 # COMMAND ----------
 
 import os
 import re
 import sys
+from functools import reduce
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.getcwd(), "..", "..", "src")))
 
 from pyspark.sql import functions as F  # noqa: E402
 
+from ecommerce_analytics.aggregations.star_schema import FOREIGN_KEYS, PRIMARY_KEYS  # noqa: E402
 from ecommerce_analytics.transformations.silver import EVENT_KEY_COLUMNS, event_id  # noqa: E402
 
 for name, default in [
@@ -334,6 +337,52 @@ check(
     "Exempt identity sees real user_ids",
     unmatched == 0,
     f"customer user_ids not found in fact={unmatched}",
+)
+
+# COMMAND ----------
+
+declared = {
+    (row.table_name, row.constraint_type)
+    for row in spark.sql(
+        f"SELECT table_name, constraint_type FROM {catalog}.information_schema.table_constraints "
+        "WHERE table_schema = 'gold_layer'"
+    ).collect()
+}
+declared_pks = {table for table, kind in declared if kind == "PRIMARY KEY"}
+key_problems = []
+for table, references in FOREIGN_KEYS.items():
+    if (table, "FOREIGN KEY") not in declared:
+        key_problems.append(f"{table}: no FOREIGN KEY declared")
+    for column, parent, parent_column in references:
+        orphans = (
+            spark.table(f"{GOLD}.{table}")
+            .join(
+                spark.table(f"{GOLD}.{parent}").withColumnRenamed(parent_column, column),
+                column,
+                "left_anti",
+            )
+            .count()
+        )
+        if orphans:
+            key_problems.append(f"{table}.{column}: {orphans} values missing in {parent}")
+for table, keys in PRIMARY_KEYS.items():
+    df = spark.table(f"{GOLD}.{table}")
+    stats = df.agg(
+        F.count(F.lit(1)).alias("rows"),
+        F.count_distinct(*[F.col(k) for k in keys]).alias("distinct_keys"),
+        F.count_if(reduce(lambda a, b: a | b, [F.col(k).isNull() for k in keys])).alias(
+            "null_keys"
+        ),
+    ).first()
+    if table not in declared_pks:
+        key_problems.append(f"{table}: no PRIMARY KEY declared")
+    if stats.rows != stats.distinct_keys or stats.null_keys:
+        key_problems.append(f"{table}: rows={stats.rows} distinct={stats.distinct_keys}")
+check(
+    "IT-24",
+    "Gold PK/FK declared, keys unique, FK values exist",
+    not key_problems,
+    key_problems or sorted(PRIMARY_KEYS),
 )
 
 # COMMAND ----------

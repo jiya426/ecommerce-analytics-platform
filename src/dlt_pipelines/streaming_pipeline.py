@@ -29,7 +29,7 @@ from pyspark.sql import functions as F
 
 sys.path.insert(0, spark.conf.get("ecommerce.src_path"))
 
-from ecommerce_analytics.aggregations import gold  # noqa: E402
+from ecommerce_analytics.aggregations import gold, star_schema  # noqa: E402
 from ecommerce_analytics.governance import security  # noqa: E402
 from ecommerce_analytics.ingestion import bronze  # noqa: E402
 from ecommerce_analytics.transformations import silver  # noqa: E402
@@ -148,13 +148,30 @@ def _gold_properties(**extra):
     return {"quality": "gold", **RETENTION_30_DAYS, **extra}
 
 
-# Exact output schema of customer_metrics, derived from the real transformation on an
-# empty Bronze-shaped DataFrame (no data is read), with the PII column masks added.
-_EMPTY_FACT = gold.to_fact_events(
-    silver.standardize_events(spark.createDataFrame([], security.BRONZE_ROW_SCHEMA))
+# Declared Gold schemas: exact output schemas derived from the real transformations on
+# empty DataFrames (no data is read), plus NOT NULL + PRIMARY KEY constraints and, for
+# customer_metrics, the PII column masks.
+_EMPTY_SILVER = silver.standardize_events(spark.createDataFrame([], security.BRONZE_ROW_SCHEMA))
+_EMPTY_FACT = gold.to_fact_events(_EMPTY_SILVER)
+_EMPTY_HISTORY = _EMPTY_SILVER.select(
+    *gold.PRODUCT_HISTORY_COLUMNS,
+    F.col("event_ts").alias("__START_AT"),
+    F.col("event_ts").alias("__END_AT"),
 )
-CUSTOMER_METRICS_SCHEMA = security.schema_with_masks(
-    gold.customer_metrics(_EMPTY_FACT).schema, security.customer_masks(CATALOG)
+_EMPTY_PRODUCTS = gold.dim_product(_EMPTY_HISTORY)
+
+DIM_PRODUCT_SCHEMA = star_schema.table_ddl(_EMPTY_PRODUCTS.schema, "dim_product")
+DIM_DATE_SCHEMA = star_schema.table_ddl(gold.dim_date(_EMPTY_FACT).schema, "dim_date")
+CUSTOMER_METRICS_SCHEMA = star_schema.table_ddl(
+    gold.customer_metrics(_EMPTY_FACT).schema,
+    "customer_metrics",
+    masks=security.customer_masks(CATALOG),
+)
+PRODUCT_PERFORMANCE_SCHEMA = star_schema.table_ddl(
+    gold.product_performance(_EMPTY_FACT, _EMPTY_PRODUCTS).schema, "product_performance"
+)
+DAILY_KPIS_SCHEMA = star_schema.table_ddl(
+    gold.daily_kpis(_EMPTY_FACT).schema, "agg_daily_kpis", catalog=CATALOG
 )
 
 
@@ -212,6 +229,7 @@ dp.create_auto_cdc_flow(
         "product_sk, effective_from/effective_to and is_current."
     ),
     table_properties=_gold_properties(),
+    schema=DIM_PRODUCT_SCHEMA,
 )
 def dim_product():
     return gold.dim_product(spark.read.table(PRODUCT_HISTORY_TABLE))
@@ -221,6 +239,7 @@ def dim_product():
     name="gold_layer.dim_date",
     comment="Calendar dimension: one row per day between the first and last event date.",
     table_properties=_gold_properties(),
+    schema=DIM_DATE_SCHEMA,
 )
 def dim_date():
     return gold.dim_date(spark.read.table(FACT_TABLE))
@@ -253,6 +272,7 @@ def customer_metrics():
         "Row filter: each analyst group sees only its category_level1."
     ),
     table_properties=_gold_properties(),
+    schema=PRODUCT_PERFORMANCE_SCHEMA,
     row_filter=security.row_filter_clause(CATALOG),
 )
 @dp.expect_or_fail("product_id_present", "product_id IS NOT NULL")
@@ -263,11 +283,19 @@ def product_performance():
 
 @dp.materialized_view(
     name="gold_layer.agg_daily_kpis",
-    comment="Daily funnel, session conversion, buyers, revenue and average purchase value.",
+    comment=(
+        "Daily funnel, session conversion, buyers, revenue and average purchase value. "
+        "Foreign key date_key -> dim_date.date_key."
+    ),
     table_properties=_gold_properties(),
+    schema=DAILY_KPIS_SCHEMA,
 )
 def agg_daily_kpis():
-    return gold.daily_kpis(spark.read.table(FACT_TABLE))
+    # Reading dim_date makes the pipeline build it first, so the declared foreign key
+    # date_key -> dim_date.date_key always has its parent. The semi-join keeps every day
+    # (dim_date covers the full event date range) and changes no values.
+    calendar = spark.read.table("gold_layer.dim_date").select("date_key")
+    return gold.daily_kpis(spark.read.table(FACT_TABLE)).join(calendar, "date_key", "left_semi")
 
 
 @dp.materialized_view(
