@@ -33,4 +33,9 @@ for statement in security.governance_statements(catalog):
     print(statement.splitlines()[0])
     spark.sql(statement)
 
-display(spark.sql(f"SHOW USER FUNCTIONS IN {catalog}.{security.GOVERNANCE_SCHEMA}"))
+display(
+    spark.sql(
+        f"SELECT routine_name, comment FROM {catalog}.information_schema.routines "
+        f"WHERE routine_schema = '{security.GOVERNANCE_SCHEMA}' ORDER BY routine_name"
+    )
+)
