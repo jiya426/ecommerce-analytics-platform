@@ -19,6 +19,14 @@
 # MAGIC | IT-10 | Each probe row quarantined with exactly the expected rules |
 # MAGIC | IT-11 | No probe row ever reached Silver |
 # MAGIC | IT-12 | Unity Catalog isolation: running identity is denied on the dev catalog |
+# MAGIC | IT-13 | Gold fact has exactly one row per Silver event |
+# MAGIC | IT-14 | Every fact date_key exists in dim_date |
+# MAGIC | IT-15 | dim_product (SCD2) has exactly one current version per product |
+# MAGIC | IT-16 | Every fact product_id exists in dim_product |
+# MAGIC | IT-17 | customer_metrics: one row per user, revenue reconciles to the fact |
+# MAGIC | IT-18 | product_performance: purchases and revenue reconcile to the fact |
+# MAGIC | IT-19 | agg_daily_kpis: events reconcile to the fact |
+# MAGIC | IT-20 | customer email is synthetic only (example.invalid) |
 
 # COMMAND ----------
 
@@ -55,6 +63,8 @@ if not re.fullmatch(r"ecommerce_analytics_(dev|staging|prod)", catalog):
 BRONZE = f"{catalog}.bronze_layer.events_raw"
 SILVER = f"{catalog}.silver_layer.events_cleaned"
 QUARANTINE = f"{catalog}.silver_layer.events_quarantine"
+GOLD = f"{catalog}.gold_layer"
+FACT = f"{GOLD}.fact_events"
 IS_PROBE = F.coalesce(F.col("user_session").startswith("it-probe-"), F.lit(False))
 
 identity = spark.sql("SELECT current_user()").first()[0]
@@ -147,13 +157,13 @@ check(
 )
 
 retention_ok = {}
-for table in (BRONZE, SILVER, QUARANTINE):
+for table in (BRONZE, SILVER, QUARANTINE, FACT):
     props = {r.key: r.value for r in spark.sql(f"SHOW TBLPROPERTIES {table}").collect()}
     retention_ok[table.split(".", 1)[1]] = (
         props.get("delta.logRetentionDuration") == "interval 30 days"
         and props.get("delta.deletedFileRetentionDuration") == "interval 30 days"
     )
-check("IT-07", "30-day time travel retention", all(retention_ok.values()), retention_ok)
+check("IT-07", "30-day retention incl. Gold fact", all(retention_ok.values()), retention_ok)
 
 # COMMAND ----------
 
@@ -206,6 +216,83 @@ if expect_dev_denied:
         check("IT-12", "Denied on dev catalog", denied, message.splitlines()[0][:200])
 else:
     print("SKIP  IT-12 (identity is expected to have dev access in this environment)")
+
+# COMMAND ----------
+
+fact = spark.table(FACT)
+dim_date = spark.table(f"{GOLD}.dim_date")
+dim_product = spark.table(f"{GOLD}.dim_product")
+customers = spark.table(f"{GOLD}.customer_metrics")
+products = spark.table(f"{GOLD}.product_performance")
+daily = spark.table(f"{GOLD}.agg_daily_kpis")
+
+fact_rows = fact.count()
+fact_duplicates = fact_rows - fact.select("event_id").distinct().count()
+check(
+    "IT-13",
+    "Gold fact = Silver events, no duplicates",
+    fact_rows == silver_rows and fact_duplicates == 0,
+    f"fact={fact_rows:,}, silver={silver_rows:,}, duplicate event_id={fact_duplicates}",
+)
+
+missing_dates = fact.select("date_key").distinct().join(dim_date, "date_key", "left_anti").count()
+check("IT-14", "Fact date_key in dim_date", missing_dates == 0, f"missing dates={missing_dates}")
+
+product_versions = dim_product.groupBy("product_id").agg(
+    F.count_if("is_current").alias("current_versions")
+)
+bad_products = product_versions.where("current_versions <> 1").count()
+check(
+    "IT-15",
+    "One current version per product (SCD2)",
+    bad_products == 0,
+    f"products={product_versions.count():,}, versions={dim_product.count():,}, "
+    f"products without exactly one current version={bad_products}",
+)
+
+orphan_products = (
+    fact.select("product_id").distinct().join(dim_product, "product_id", "left_anti").count()
+)
+check("IT-16", "Fact product_id in dim_product", orphan_products == 0, f"orphans={orphan_products}")
+
+fact_totals = fact.agg(
+    F.countDistinct("user_id").alias("users"),
+    F.count_if(F.col("event_type") == "purchase").alias("purchases"),
+    F.sum(F.when(F.col("is_revenue_eligible"), F.col("price"))).alias("revenue"),
+).first()
+customer_totals = customers.agg(
+    F.count(F.lit(1)).alias("rows"), F.sum("revenue").alias("revenue")
+).first()
+check(
+    "IT-17",
+    "customer_metrics reconciles to fact",
+    customer_totals.rows == fact_totals.users and customer_totals.revenue == fact_totals.revenue,
+    f"rows={customer_totals.rows:,} vs users={fact_totals.users:,}; "
+    f"revenue={customer_totals.revenue} vs {fact_totals.revenue}",
+)
+
+product_totals = products.agg(
+    F.sum("purchases").alias("purchases"), F.sum("revenue").alias("revenue")
+).first()
+check(
+    "IT-18",
+    "product_performance reconciles to fact",
+    product_totals.purchases == fact_totals.purchases
+    and product_totals.revenue == fact_totals.revenue,
+    f"purchases={product_totals.purchases:,} vs {fact_totals.purchases:,}; "
+    f"revenue={product_totals.revenue} vs {fact_totals.revenue}",
+)
+
+daily_events = daily.agg(F.sum("events")).first()[0]
+check(
+    "IT-19",
+    "agg_daily_kpis reconciles to fact",
+    daily_events == fact_rows,
+    f"sum(events)={daily_events:,} vs fact={fact_rows:,}",
+)
+
+non_synthetic = customers.where(~F.col("email").rlike(r"^user_[0-9]+@example\.invalid$")).count()
+check("IT-20", "Synthetic email only", non_synthetic == 0, f"non-synthetic emails={non_synthetic}")
 
 # COMMAND ----------
 

@@ -1,4 +1,5 @@
-# Weekly pull requests that keep GitHub Actions versions up to date.
+# Weekly dependency updates for GitHub Actions, grouped into a single pull
+# request so one merge (and one staging deployment) covers all updates.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,3 +8,7 @@ updates:
       interval: weekly
     commit-message:
       prefix: ci
+    groups:
+      github-actions:
+        patterns:
+          - "*"
