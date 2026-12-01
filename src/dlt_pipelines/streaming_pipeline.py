@@ -13,8 +13,12 @@ Gold    gold_layer.fact_events           star schema fact, one row per event (AU
         gold_layer.agg_hourly_kpis       hourly activity for near-real-time dashboards
         gold_layer.data_freshness        file arrival to Gold latency per source file
 
+Security (Step 4.2): product_performance carries a row filter on category_level1 and
+customer_metrics carries column masks on user_id and email. The functions live in
+<catalog>.governance and are created by the apply_governance job task before each refresh.
+
 Pipeline configuration keys (set in resources/pipelines.yml):
-  ecommerce.src_path, ecommerce.source_path, ecommerce.incoming_path,
+  ecommerce.src_path, ecommerce.catalog, ecommerce.source_path, ecommerce.incoming_path,
   ecommerce.replay_holdout_start
 """
 
@@ -26,9 +30,11 @@ from pyspark.sql import functions as F
 sys.path.insert(0, spark.conf.get("ecommerce.src_path"))
 
 from ecommerce_analytics.aggregations import gold  # noqa: E402
+from ecommerce_analytics.governance import security  # noqa: E402
 from ecommerce_analytics.ingestion import bronze  # noqa: E402
 from ecommerce_analytics.transformations import silver  # noqa: E402
 
+CATALOG = security.validate_catalog(spark.conf.get("ecommerce.catalog"))
 SOURCE_PATH = spark.conf.get("ecommerce.source_path")
 INCOMING_PATH = spark.conf.get("ecommerce.incoming_path")
 REPLAY_HOLDOUT_START = spark.conf.get("ecommerce.replay_holdout_start")
@@ -142,6 +148,16 @@ def _gold_properties(**extra):
     return {"quality": "gold", **RETENTION_30_DAYS, **extra}
 
 
+# Exact output schema of customer_metrics, derived from the real transformation on an
+# empty Bronze-shaped DataFrame (no data is read), with the PII column masks added.
+_EMPTY_FACT = gold.to_fact_events(
+    silver.standardize_events(spark.createDataFrame([], security.BRONZE_ROW_SCHEMA))
+)
+CUSTOMER_METRICS_SCHEMA = security.schema_with_masks(
+    gold.customer_metrics(_EMPTY_FACT).schema, security.customer_masks(CATALOG)
+)
+
+
 @dp.temporary_view(name="gold_fact_events_source")
 def gold_fact_events_source():
     return gold.to_fact_events(spark.readStream.table("silver_events_valid"))
@@ -215,9 +231,12 @@ def dim_date():
     comment=(
         "Customer journey and value per user: first visit, first cart, first purchase, "
         "sessions, funnel counts, revenue, journey_stage. email is SYNTHETIC "
-        "(user_<id>@example.invalid) for masking demonstrations; the source has no PII."
+        "(user_<id>@example.invalid) for masking demonstrations; the source has no PII. "
+        "Column masks: user_id (salted pseudonym) and email (partial or redacted) for "
+        "everyone except data owners and automation."
     ),
     table_properties=_gold_properties(),
+    schema=CUSTOMER_METRICS_SCHEMA,
 )
 @dp.expect_or_fail("user_id_present", "user_id IS NOT NULL")
 @dp.expect("revenue_not_negative", "revenue >= 0")
@@ -230,9 +249,11 @@ def customer_metrics():
     comment=(
         "Product performance: views, carts, purchases, revenue, conversion rates and "
         "demand-based inventory proxies (sales_velocity_per_day, "
-        "cart_abandonment_rate_proxy). The source has no stock levels."
+        "cart_abandonment_rate_proxy). The source has no stock levels. "
+        "Row filter: each analyst group sees only its category_level1."
     ),
     table_properties=_gold_properties(),
+    row_filter=security.row_filter_clause(CATALOG),
 )
 @dp.expect_or_fail("product_id_present", "product_id IS NOT NULL")
 @dp.expect("revenue_not_negative", "revenue >= 0")

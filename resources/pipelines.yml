@@ -10,6 +10,7 @@ resources:
       configuration:
         spark.sql.session.timeZone: UTC
         ecommerce.src_path: ${workspace.file_path}/src
+        ecommerce.catalog: ${var.catalog}
         ecommerce.source_path: ${var.landing_path}
         ecommerce.incoming_path: /Volumes/${var.catalog}/bronze_layer/landing_zone/incoming/
         ecommerce.replay_holdout_start: ${var.replay_holdout_start}
