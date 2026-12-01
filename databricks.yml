@@ -45,3 +45,8 @@ variables:
   orchestration_schedule_status:
     description: PAUSED or UNPAUSED for the hourly orchestration schedule.
     default: PAUSED
+  alert_email:
+    description: >
+      E-mail address for job and pipeline failure notifications. dev: the deploying
+      developer; staging/prod: set by CI/CD from the GitHub variable ALERT_EMAIL
+      (BUNDLE_VAR_alert_email), so no address is stored in the repository.

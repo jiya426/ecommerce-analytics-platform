@@ -11,6 +11,9 @@ resources:
         environment: ${var.environment}
       max_concurrent_runs: 1
       performance_target: STANDARD
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
       tasks:
         - task_key: platform_smoke_test
           notebook_task:
@@ -31,6 +34,9 @@ resources:
         environment: ${var.environment}
       max_concurrent_runs: 1
       performance_target: STANDARD
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
       tasks:
         - task_key: dataset_profiling
           notebook_task:
@@ -49,6 +55,9 @@ resources:
         environment: ${var.environment}
       max_concurrent_runs: 1
       performance_target: STANDARD
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
       parameters:
         - name: action
           default: release
@@ -72,13 +81,18 @@ resources:
         of events, optionally inject the data quality / schema evolution probe (dev
         and staging only), refresh the medallion pipeline, then run the integration
         tests. apply_governance runs in parallel with the landing tasks and the
-        refresh waits for both; failed tasks are retried once.
+        refresh waits for both; after the refresh, integration tests and the
+        data quality / freshness monitor run in parallel. Failed tasks are
+        retried once; any failure e-mails var.alert_email.
       tags:
         project: ecommerce-analytics
         environment: ${var.environment}
       max_concurrent_runs: 1
       timeout_seconds: 7200
       performance_target: STANDARD
+      email_notifications:
+        on_failure:
+          - ${var.alert_email}
       schedule:
         quartz_cron_expression: "0 0 * * * ?"
         timezone_id: UTC
@@ -157,3 +171,14 @@ resources:
               probe_enabled: ${var.run_quality_probe}
               expect_dev_access_denied: ${var.expect_dev_access_denied}
               run_id: "{{job.run_id}}"
+
+        - task_key: pipeline_monitor
+          depends_on:
+            - task_key: refresh_medallion_pipeline
+          timeout_seconds: 900
+          notebook_task:
+            notebook_path: ../src/notebooks/pipeline_monitor.py
+            base_parameters:
+              catalog: ${var.catalog}
+              run_id: "{{job.run_id}}"
+              fail_on_freshness: "false"

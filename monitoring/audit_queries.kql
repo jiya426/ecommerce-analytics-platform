@@ -1,0 +1,66 @@
+// =============================================================================
+// Audit queries: Unity Catalog data access (PDF Domain 5, "audit logging for
+// data access patterns"). Run in Azure portal -> law-ecommerce-audit -> Logs.
+//
+// Source: Azure Databricks diagnostic setting "audit-to-law" (category Unity
+// Catalog, resource-specific table DatabricksUnityCatalog). Every Unity Catalog
+// request is logged, allowed (200) and denied (403). Logs arrive ~15-30 min
+// after the event. Setup and design: docs/audit_logging.md.
+// =============================================================================
+
+
+// 1. Data access pattern: who accessed which object, how often, with what result
+DatabricksUnityCatalog
+| where TimeGenerated > ago(7d)
+| extend who    = tostring(parse_json(Identity).email),
+         status = tostring(parse_json(Response).statusCode),
+         object = tostring(parse_json(RequestParams).full_name_arg)
+| where isnotempty(object)
+| summarize requests = count(), first_seen = min(TimeGenerated), last_seen = max(TimeGenerated)
+    by who, ActionName, object, status
+| order by last_seen desc
+
+
+// 2. Denied access attempts (also the alert query "uc-denied-access")
+DatabricksUnityCatalog
+| where TimeGenerated > ago(1d)
+| extend status = toint(parse_json(Response).statusCode)
+| where status == 403
+| extend who    = tostring(parse_json(Identity).email),
+         object = tostring(parse_json(RequestParams).full_name_arg),
+         error  = tostring(parse_json(Response).errorMessage)
+| project TimeGenerated, who, ActionName, object, error
+| order by TimeGenerated desc
+
+
+// 3. Access to customer-level (PII) data: who looked up customer_metrics
+DatabricksUnityCatalog
+| where TimeGenerated > ago(7d)
+| extend who    = tostring(parse_json(Identity).email),
+         status = tostring(parse_json(Response).statusCode),
+         object = tostring(parse_json(RequestParams).full_name_arg)
+| where object endswith ".gold_layer.customer_metrics"
+| summarize lookups = count(), last_seen = max(TimeGenerated) by who, object, status
+| order by last_seen desc
+
+
+// 4. Permission and policy changes (GRANT/REVOKE, ownership, functions)
+DatabricksUnityCatalog
+| where TimeGenerated > ago(30d)
+| where ActionName in~ ("updatePermissions", "updateCatalog", "updateSchema",
+                        "createFunction", "updateFunction", "deleteFunction")
+| extend who    = tostring(parse_json(Identity).email),
+         status = tostring(parse_json(Response).statusCode),
+         params = tostring(RequestParams)
+| project TimeGenerated, who, ActionName, status, params
+| order by TimeGenerated desc
+
+
+// 5. Activity by identity: people vs the CI/CD service principal
+DatabricksUnityCatalog
+| where TimeGenerated > ago(7d)
+| extend who = tostring(parse_json(Identity).email)
+| summarize requests = count(),
+            denied = countif(tostring(parse_json(Response).statusCode) == "403")
+    by who
+| order by requests desc
