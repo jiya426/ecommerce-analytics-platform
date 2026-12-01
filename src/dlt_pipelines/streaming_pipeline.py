@@ -1,8 +1,17 @@
 """Lakeflow Spark Declarative Pipeline (formerly Delta Live Tables): medallion layers.
 
-Bronze  bronze_layer.events_raw         raw events + audit columns (2 flows)
-Silver  silver_layer.events_cleaned     standardized, validated, deduplicated (AUTO CDC upsert)
-        silver_layer.events_quarantine  rows that failed a hard data quality rule
+Bronze  bronze_layer.events_raw          raw events + audit columns (2 flows)
+Silver  silver_layer.events_cleaned      standardized, validated, deduplicated (AUTO CDC upsert)
+        silver_layer.events_quarantine   rows that failed a hard data quality rule
+Gold    gold_layer.fact_events           star schema fact, one row per event (AUTO CDC upsert)
+        gold_layer.dim_product_scd2      SCD Type 2 history of product category and brand
+        gold_layer.dim_product           product dimension with surrogate key and validity
+        gold_layer.dim_date              calendar dimension
+        gold_layer.customer_metrics      customer journey and value per user
+        gold_layer.product_performance   revenue, conversion and inventory proxies per product
+        gold_layer.agg_daily_kpis        daily funnel and revenue KPIs
+        gold_layer.agg_hourly_kpis       hourly activity for near-real-time dashboards
+        gold_layer.data_freshness        file arrival to Gold latency per source file
 
 Pipeline configuration keys (set in resources/pipelines.yml):
   ecommerce.src_path, ecommerce.source_path, ecommerce.incoming_path,
@@ -16,6 +25,7 @@ from pyspark.sql import functions as F
 
 sys.path.insert(0, spark.conf.get("ecommerce.src_path"))
 
+from ecommerce_analytics.aggregations import gold  # noqa: E402
 from ecommerce_analytics.ingestion import bronze  # noqa: E402
 from ecommerce_analytics.transformations import silver  # noqa: E402
 
@@ -119,3 +129,142 @@ dp.create_auto_cdc_flow(
     column_list=list(silver.SILVER_COLUMNS),
     stored_as_scd_type=1,
 )
+
+
+# ----------------------------------------------------------------------------- Gold
+
+FACT_TABLE = "gold_layer.fact_events"
+PRODUCT_HISTORY_TABLE = "gold_layer.dim_product_scd2"
+PRODUCT_DIM = "gold_layer.dim_product"
+
+
+def _gold_properties(**extra):
+    return {"quality": "gold", **RETENTION_30_DAYS, **extra}
+
+
+@dp.temporary_view(name="gold_fact_events_source")
+def gold_fact_events_source():
+    return gold.to_fact_events(spark.readStream.table("silver_events_valid"))
+
+
+dp.create_streaming_table(
+    name=FACT_TABLE,
+    comment=(
+        "Gold fact: one row per deduplicated e-commerce event (grain: event_id). "
+        "Joins to dim_date on date_key, to dim_product on product_id and event_ts "
+        "within effective_from/effective_to, and to customer_metrics on user_id. "
+        "price is the price at the time of the event."
+    ),
+    table_properties=_gold_properties(),
+)
+
+dp.create_auto_cdc_flow(
+    name="gold_fact_events_upsert",
+    target=FACT_TABLE,
+    source="gold_fact_events_source",
+    keys=["event_id"],
+    sequence_by=silver.silver_sequence(),
+    column_list=list(gold.FACT_COLUMNS),
+    stored_as_scd_type=1,
+)
+
+dp.create_streaming_table(
+    name=PRODUCT_HISTORY_TABLE,
+    comment=(
+        "SCD Type 2 history of product category and brand, sequenced by event time "
+        "(__START_AT / __END_AT). Price is excluded: it is a fact measure."
+    ),
+    table_properties=_gold_properties(),
+)
+
+dp.create_auto_cdc_flow(
+    name="gold_dim_product_scd2",
+    target=PRODUCT_HISTORY_TABLE,
+    source="silver_events_valid",
+    keys=["product_id"],
+    sequence_by="event_ts",
+    column_list=list(gold.PRODUCT_HISTORY_COLUMNS),
+    stored_as_scd_type=2,
+    track_history_column_list=list(gold.PRODUCT_TRACKED_COLUMNS),
+)
+
+
+@dp.materialized_view(
+    name=PRODUCT_DIM,
+    comment=(
+        "Product dimension (SCD Type 2): one row per product version with surrogate key "
+        "product_sk, effective_from/effective_to and is_current."
+    ),
+    table_properties=_gold_properties(),
+)
+def dim_product():
+    return gold.dim_product(spark.read.table(PRODUCT_HISTORY_TABLE))
+
+
+@dp.materialized_view(
+    name="gold_layer.dim_date",
+    comment="Calendar dimension: one row per day between the first and last event date.",
+    table_properties=_gold_properties(),
+)
+def dim_date():
+    return gold.dim_date(spark.read.table(FACT_TABLE))
+
+
+@dp.materialized_view(
+    name="gold_layer.customer_metrics",
+    comment=(
+        "Customer journey and value per user: first visit, first cart, first purchase, "
+        "sessions, funnel counts, revenue, journey_stage. email is SYNTHETIC "
+        "(user_<id>@example.invalid) for masking demonstrations; the source has no PII."
+    ),
+    table_properties=_gold_properties(),
+)
+@dp.expect_or_fail("user_id_present", "user_id IS NOT NULL")
+@dp.expect("revenue_not_negative", "revenue >= 0")
+def customer_metrics():
+    return gold.customer_metrics(spark.read.table(FACT_TABLE))
+
+
+@dp.materialized_view(
+    name="gold_layer.product_performance",
+    comment=(
+        "Product performance: views, carts, purchases, revenue, conversion rates and "
+        "demand-based inventory proxies (sales_velocity_per_day, "
+        "cart_abandonment_rate_proxy). The source has no stock levels."
+    ),
+    table_properties=_gold_properties(),
+)
+@dp.expect_or_fail("product_id_present", "product_id IS NOT NULL")
+@dp.expect("revenue_not_negative", "revenue >= 0")
+def product_performance():
+    return gold.product_performance(spark.read.table(FACT_TABLE), spark.read.table(PRODUCT_DIM))
+
+
+@dp.materialized_view(
+    name="gold_layer.agg_daily_kpis",
+    comment="Daily funnel, session conversion, buyers, revenue and average purchase value.",
+    table_properties=_gold_properties(),
+)
+def agg_daily_kpis():
+    return gold.daily_kpis(spark.read.table(FACT_TABLE))
+
+
+@dp.materialized_view(
+    name="gold_layer.agg_hourly_kpis",
+    comment="Hourly events, carts, purchases, revenue and latest load times for monitoring.",
+    table_properties=_gold_properties(),
+)
+def agg_hourly_kpis():
+    return gold.hourly_kpis(spark.read.table(FACT_TABLE))
+
+
+@dp.materialized_view(
+    name="gold_layer.data_freshness",
+    comment=(
+        "Latency from file arrival in the landing zone to availability in Bronze and "
+        "Gold per source file; within_freshness_target means 5 minutes or less."
+    ),
+    table_properties=_gold_properties(),
+)
+def data_freshness():
+    return gold.data_freshness(spark.read.table(FACT_TABLE))
