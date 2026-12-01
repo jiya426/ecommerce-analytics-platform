@@ -63,6 +63,7 @@ jobs:
       DATABRICKS_AUTH_TYPE: github-oidc-azure
       ARM_CLIENT_ID: ${{ vars.ARM_CLIENT_ID }}
       ARM_TENANT_ID: ${{ vars.ARM_TENANT_ID }}
+      BUNDLE_VAR_alert_email: ${{ vars.ALERT_EMAIL }}
     steps:
       - uses: actions/checkout@v7
 
