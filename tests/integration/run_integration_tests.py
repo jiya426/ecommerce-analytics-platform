@@ -27,6 +27,9 @@
 # MAGIC | IT-18 | product_performance: purchases and revenue reconcile to the fact |
 # MAGIC | IT-19 | agg_daily_kpis: events reconcile to the fact |
 # MAGIC | IT-20 | customer email is synthetic only (example.invalid) |
+# MAGIC | IT-21 | Row filter attached to product_performance (category_level1) |
+# MAGIC | IT-22 | Column masks attached to customer_metrics user_id and email |
+# MAGIC | IT-23 | Running identity (owner/automation) sees real, unmasked user_ids |
 
 # COMMAND ----------
 
@@ -293,6 +296,45 @@ check(
 
 non_synthetic = customers.where(~F.col("email").rlike(r"^user_[0-9]+@example\.invalid$")).count()
 check("IT-20", "Synthetic email only", non_synthetic == 0, f"non-synthetic emails={non_synthetic}")
+
+# COMMAND ----------
+
+# Security: attached policies are read from Unity Catalog's information_schema.
+# Columns are matched by value so the check does not depend on view column names.
+
+
+def policy_rows(view, table):
+    rows = spark.sql(
+        f"SELECT * FROM {catalog}.information_schema.{view} "
+        f"WHERE table_schema = 'gold_layer' AND table_name = '{table}'"
+    ).collect()
+    return [" ".join(str(v) for v in row) for row in rows]
+
+
+row_filters = policy_rows("row_filters", "product_performance")
+check(
+    "IT-21",
+    "Row filter on product_performance",
+    any("category_row_filter" in r and "category_level1" in r for r in row_filters),
+    row_filters,
+)
+
+masks = policy_rows("column_masks", "customer_metrics")
+masked = {
+    column
+    for column, function in (("user_id", "mask_user_id"), ("email", "mask_email"))
+    if any(function in r and column in r for r in masks)
+}
+check("IT-22", "Masks on customer_metrics", masked == {"user_id", "email"}, masks)
+
+unmatched_ids = customers.select("user_id").join(fact.select("user_id"), "user_id", "left_anti")
+unmatched = unmatched_ids.count()
+check(
+    "IT-23",
+    "Exempt identity sees real user_ids",
+    unmatched == 0,
+    f"customer user_ids not found in fact={unmatched}",
+)
 
 # COMMAND ----------
 
