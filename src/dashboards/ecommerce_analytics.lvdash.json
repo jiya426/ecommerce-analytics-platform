@@ -110,24 +110,6 @@
       "layout": [
         {
           "widget": {
-            "name": "title_0",
-            "multilineTextboxSpec": {
-              "lines": [
-                "# E-Commerce Analytics Dashboard\n",
-                "## Executive Overview\n",
-                "Revenue, purchases and conversion across the whole store."
-              ]
-            }
-          },
-          "position": {
-            "x": 0,
-            "y": 0,
-            "width": 7,
-            "height": 3
-          }
-        },
-        {
-          "widget": {
             "name": "viewing_as_0",
             "queries": [
               {
@@ -171,9 +153,9 @@
             }
           },
           "position": {
-            "x": 7,
+            "x": 0,
             "y": 0,
-            "width": 5,
+            "width": 12,
             "height": 3
           }
         },
@@ -515,24 +497,6 @@
       "layout": [
         {
           "widget": {
-            "name": "title_1",
-            "multilineTextboxSpec": {
-              "lines": [
-                "# E-Commerce Analytics Dashboard\n",
-                "## Customer Journey Analysis\n",
-                "How users move from first visit to purchase: browsers, cart abandoners, purchasers."
-              ]
-            }
-          },
-          "position": {
-            "x": 0,
-            "y": 0,
-            "width": 7,
-            "height": 3
-          }
-        },
-        {
-          "widget": {
             "name": "viewing_as_1",
             "queries": [
               {
@@ -576,9 +540,9 @@
             }
           },
           "position": {
-            "x": 7,
+            "x": 0,
             "y": 0,
-            "width": 5,
+            "width": 12,
             "height": 3
           }
         },
@@ -793,24 +757,6 @@
       "layout": [
         {
           "widget": {
-            "name": "title_2",
-            "multilineTextboxSpec": {
-              "lines": [
-                "# E-Commerce Analytics Dashboard\n",
-                "## Product Performance Metrics\n",
-                "Revenue, conversion and sales velocity by category and product (row-filtered per analyst group)."
-              ]
-            }
-          },
-          "position": {
-            "x": 0,
-            "y": 0,
-            "width": 7,
-            "height": 3
-          }
-        },
-        {
-          "widget": {
             "name": "viewing_as_2",
             "queries": [
               {
@@ -854,9 +800,9 @@
             }
           },
           "position": {
-            "x": 7,
+            "x": 0,
             "y": 0,
-            "width": 5,
+            "width": 12,
             "height": 3
           }
         },
@@ -1097,24 +1043,6 @@
       "layout": [
         {
           "widget": {
-            "name": "title_3",
-            "multilineTextboxSpec": {
-              "lines": [
-                "# E-Commerce Analytics Dashboard\n",
-                "## Real-time Business Monitoring\n",
-                "Hourly activity of the latest data and how fast each new file reaches Gold."
-              ]
-            }
-          },
-          "position": {
-            "x": 0,
-            "y": 0,
-            "width": 7,
-            "height": 3
-          }
-        },
-        {
-          "widget": {
             "name": "viewing_as_3",
             "queries": [
               {
@@ -1158,9 +1086,9 @@
             }
           },
           "position": {
-            "x": 7,
+            "x": 0,
             "y": 0,
-            "width": 5,
+            "width": 12,
             "height": 3
           }
         },
@@ -1472,24 +1400,6 @@
       "layout": [
         {
           "widget": {
-            "name": "title_security",
-            "multilineTextboxSpec": {
-              "lines": [
-                "# E-Commerce Analytics Dashboard\n",
-                "## Access & Security\n",
-                "What you see on every page is decided by Unity Catalog from your login, not by the dashboard."
-              ]
-            }
-          },
-          "position": {
-            "x": 0,
-            "y": 0,
-            "width": 7,
-            "height": 3
-          }
-        },
-        {
-          "widget": {
             "name": "viewing_as_security",
             "queries": [
               {
@@ -1533,9 +1443,9 @@
             }
           },
           "position": {
-            "x": 7,
+            "x": 0,
             "y": 0,
-            "width": 5,
+            "width": 12,
             "height": 3
           }
         },
