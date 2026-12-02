@@ -1,0 +1,1548 @@
+{
+  "datasets": [
+    {
+      "name": "e7f7ee40",
+      "displayName": "ds_daily",
+      "queryLines": [
+        "SELECT event_date, events, views, carts, purchases, revenue, buyers, active_users,\n",
+        "       sessions, sessions_with_purchase, session_conversion_rate, avg_purchase_value\n",
+        "FROM gold_layer.agg_daily_kpis"
+      ]
+    },
+    {
+      "name": "e5a57dac",
+      "displayName": "ds_funnel",
+      "queryLines": [
+        "SELECT '1 · Views' AS stage, SUM(views) AS events FROM gold_layer.agg_daily_kpis\n",
+        "UNION ALL SELECT '2 · Carts', SUM(carts) FROM gold_layer.agg_daily_kpis\n",
+        "UNION ALL SELECT '3 · Purchases', SUM(purchases) FROM gold_layer.agg_daily_kpis"
+      ]
+    },
+    {
+      "name": "f5e05a5c",
+      "displayName": "ds_journey",
+      "queryLines": [
+        "SELECT journey_stage,\n",
+        "       COUNT(*) AS customers,\n",
+        "       SUM(revenue) AS revenue,\n",
+        "       PERCENTILE(minutes_to_first_purchase, 0.5) AS median_minutes_to_first_purchase,\n",
+        "       AVG(sessions) AS avg_sessions\n",
+        "FROM gold_layer.customer_metrics\n",
+        "GROUP BY journey_stage"
+      ]
+    },
+    {
+      "name": "a0f9c405",
+      "displayName": "ds_category",
+      "queryLines": [
+        "SELECT category_level1, SUM(revenue) AS revenue, SUM(purchases) AS purchases,\n",
+        "       SUM(purchases) / NULLIF(SUM(views), 0) AS view_to_purchase_rate\n",
+        "FROM gold_layer.product_performance\n",
+        "GROUP BY category_level1"
+      ]
+    },
+    {
+      "name": "76dd3174",
+      "displayName": "ds_top_products",
+      "queryLines": [
+        "SELECT product_id, brand, category_code, category_level1, revenue, purchases,\n",
+        "       view_to_purchase_rate, cart_abandonment_rate_proxy, sales_velocity_per_day\n",
+        "FROM gold_layer.product_performance\n",
+        "ORDER BY revenue DESC\n",
+        "LIMIT 20"
+      ]
+    },
+    {
+      "name": "b9de1d8d",
+      "displayName": "ds_hourly",
+      "queryLines": [
+        "SELECT event_hour, events, carts, purchases, revenue, active_users, latest_gold_load_timestamp\n",
+        "FROM gold_layer.agg_hourly_kpis\n",
+        "WHERE event_hour >= (SELECT MAX(event_hour) - INTERVAL 48 HOURS\n",
+        "                     FROM gold_layer.agg_hourly_kpis)"
+      ]
+    },
+    {
+      "name": "0bbe1b79",
+      "displayName": "ds_freshness",
+      "queryLines": [
+        "SELECT regexp_extract(source_file, 'hour(\\\\d+)', 1) AS replay_hour,\n",
+        "       rows,\n",
+        "       file_created_at,\n",
+        "       gold_loaded_at,\n",
+        "       ROUND(latency_to_gold_seconds / 60.0, 1) AS latency_minutes,\n",
+        "       within_freshness_target\n",
+        "FROM gold_layer.data_freshness\n",
+        "WHERE is_streaming_arrival\n",
+        "ORDER BY file_created_at DESC"
+      ]
+    },
+    {
+      "name": "acc0ctx1",
+      "displayName": "ds_access_context",
+      "queryLines": [
+        "SELECT current_user() AS viewing_as,\n",
+        "       CASE\n",
+        "         WHEN is_account_group_member('ecom_data_owners') THEN 'Data owner: all rows, unmasked'\n",
+        "         WHEN is_account_group_member('ecom_automation') THEN 'Automation (service principal): all rows, unmasked'\n",
+        "         WHEN is_account_group_member('ecom_engineers') THEN 'Engineer: all rows, PII masked'\n",
+        "         WHEN is_account_group_member('ecom_analysts_electronics') THEN 'Analyst: electronics only, PII masked'\n",
+        "         WHEN is_account_group_member('ecom_analysts_appliances') THEN 'Analyst: appliances only, PII masked'\n",
+        "         WHEN is_account_group_member('ecom_business_viewers') THEN 'Business viewer: daily and hourly KPIs only'\n",
+        "         ELSE 'No platform role: no data access'\n",
+        "       END AS access_level"
+      ]
+    },
+    {
+      "name": "acc0cat2",
+      "displayName": "ds_visible_categories",
+      "queryLines": [
+        "SELECT category_level1, COUNT(*) AS products_visible\n",
+        "FROM gold_layer.product_performance\n",
+        "GROUP BY category_level1"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "2014cee2",
+      "displayName": "Executive Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "viewing_as_0",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "acc0ctx1",
+                  "fields": [
+                    {
+                      "name": "viewing_as",
+                      "expression": "`viewing_as`"
+                    },
+                    {
+                      "name": "access_level",
+                      "expression": "`access_level`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "viewing_as"
+                  },
+                  {
+                    "fieldName": "access_level"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Viewing as (your Unity Catalog access)"
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "total_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e7f7ee40",
+                  "fields": [
+                    {
+                      "name": "sum(revenue)",
+                      "expression": "SUM(`revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total revenue"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(revenue)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "purchases",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e7f7ee40",
+                  "fields": [
+                    {
+                      "name": "sum(purchases)",
+                      "expression": "SUM(`purchases`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Purchases"
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(purchases)",
+                  "rowNumber": 0
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_conversion",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e7f7ee40",
+                  "fields": [
+                    {
+                      "name": "avg(session_conversion_rate)",
+                      "expression": "AVG(`session_conversion_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Avg daily session conversion",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(session_conversion_rate)",
+                  "rowNumber": 0,
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "date_range",
+            "queries": [
+              {
+                "name": "filter_event_date",
+                "query": {
+                  "datasetName": "e7f7ee40",
+                  "fields": [
+                    {
+                      "name": "event_date",
+                      "expression": "`event_date`"
+                    },
+                    {
+                      "name": "event_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Date range"
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "event_date",
+                    "queryName": "filter_event_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 3,
+            "width": 3,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "daily_revenue",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e7f7ee40",
+                  "fields": [
+                    {
+                      "name": "daily(event_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `event_date`)"
+                    },
+                    {
+                      "name": "sum(revenue)",
+                      "expression": "SUM(`revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Daily revenue"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(event_date)",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(revenue)",
+                  "displayName": "revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "funnel",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e5a57dac",
+                  "fields": [
+                    {
+                      "name": "stage",
+                      "expression": "`stage`"
+                    },
+                    {
+                      "name": "sum(events)",
+                      "expression": "SUM(`events`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Conversion funnel: views → carts → purchases",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "stage",
+                  "displayName": "stage",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(events)",
+                  "displayName": "events",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "stage",
+                  "displayName": "stage",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "note_replay_day",
+            "multilineTextboxSpec": {
+              "lines": [
+                "*Note: 30 Nov 2019 is the live replay day: only the hours released so far are included, so the last point of the daily charts is partial. The mid-November peak is the sales event in the source data.*"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 1
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "bdd7df68",
+      "displayName": "Customer Journey Analysis",
+      "layout": [
+        {
+          "widget": {
+            "name": "viewing_as_1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "acc0ctx1",
+                  "fields": [
+                    {
+                      "name": "viewing_as",
+                      "expression": "`viewing_as`"
+                    },
+                    {
+                      "name": "access_level",
+                      "expression": "`access_level`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "viewing_as"
+                  },
+                  {
+                    "fieldName": "access_level"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Viewing as (your Unity Catalog access)"
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "journey_table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f5e05a5c",
+                  "fields": [
+                    {
+                      "name": "journey_stage",
+                      "expression": "`journey_stage`"
+                    },
+                    {
+                      "name": "customers",
+                      "expression": "`customers`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    },
+                    {
+                      "name": "median_minutes_to_first_purchase",
+                      "expression": "`median_minutes_to_first_purchase`"
+                    },
+                    {
+                      "name": "avg_sessions",
+                      "expression": "`avg_sessions`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Journey stages: revenue and time to first purchase"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "journey_stage"
+                  },
+                  {
+                    "fieldName": "customers"
+                  },
+                  {
+                    "fieldName": "revenue"
+                  },
+                  {
+                    "fieldName": "median_minutes_to_first_purchase"
+                  },
+                  {
+                    "fieldName": "avg_sessions"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "customers_by_stage",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f5e05a5c",
+                  "fields": [
+                    {
+                      "name": "journey_stage",
+                      "expression": "`journey_stage`"
+                    },
+                    {
+                      "name": "sum(customers)",
+                      "expression": "SUM(`customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Customers by journey stage"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "journey_stage",
+                  "displayName": "journey_stage",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(customers)",
+                  "displayName": "customers",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "sessions_vs_purchase",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "e7f7ee40",
+                  "fields": [
+                    {
+                      "name": "daily(event_date)",
+                      "expression": "DATE_TRUNC(\"DAY\", `event_date`)"
+                    },
+                    {
+                      "name": "sum(sessions)",
+                      "expression": "SUM(`sessions`)"
+                    },
+                    {
+                      "name": "sum(sessions_with_purchase)",
+                      "expression": "SUM(`sessions_with_purchase`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Sessions vs sessions with a purchase"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "daily(event_date)",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "sum(sessions)",
+                      "displayName": "sessions"
+                    },
+                    {
+                      "fieldName": "sum(sessions_with_purchase)",
+                      "displayName": "sessions_with_purchase"
+                    }
+                  ]
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "57167b72",
+      "displayName": "Product Performance Metrics",
+      "layout": [
+        {
+          "widget": {
+            "name": "viewing_as_2",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "acc0ctx1",
+                  "fields": [
+                    {
+                      "name": "viewing_as",
+                      "expression": "`viewing_as`"
+                    },
+                    {
+                      "name": "access_level",
+                      "expression": "`access_level`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "viewing_as"
+                  },
+                  {
+                    "fieldName": "access_level"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Viewing as (your Unity Catalog access)"
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "revenue_by_category",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a0f9c405",
+                  "fields": [
+                    {
+                      "name": "category_level1",
+                      "expression": "`category_level1`"
+                    },
+                    {
+                      "name": "sum(revenue)",
+                      "expression": "SUM(`revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Revenue by category"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "category_level1",
+                  "displayName": "category_level1",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(revenue)",
+                  "displayName": "revenue",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "vtp_rate_by_category",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "a0f9c405",
+                  "fields": [
+                    {
+                      "name": "category_level1",
+                      "expression": "`category_level1`"
+                    },
+                    {
+                      "name": "avg(view_to_purchase_rate)",
+                      "expression": "AVG(`view_to_purchase_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "View-to-purchase rate by category"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "category_level1",
+                  "displayName": "category_level1",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(view_to_purchase_rate)",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 2
+                    }
+                  },
+                  "displayName": "view_to_purchase_rate",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "top_products",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "76dd3174",
+                  "fields": [
+                    {
+                      "name": "product_id",
+                      "expression": "`product_id`"
+                    },
+                    {
+                      "name": "brand",
+                      "expression": "`brand`"
+                    },
+                    {
+                      "name": "category_code",
+                      "expression": "`category_code`"
+                    },
+                    {
+                      "name": "category_level1",
+                      "expression": "`category_level1`"
+                    },
+                    {
+                      "name": "revenue",
+                      "expression": "`revenue`"
+                    },
+                    {
+                      "name": "purchases",
+                      "expression": "`purchases`"
+                    },
+                    {
+                      "name": "view_to_purchase_rate",
+                      "expression": "`view_to_purchase_rate`"
+                    },
+                    {
+                      "name": "cart_abandonment_rate_proxy",
+                      "expression": "`cart_abandonment_rate_proxy`"
+                    },
+                    {
+                      "name": "sales_velocity_per_day",
+                      "expression": "`sales_velocity_per_day`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Top 20 products by revenue"
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "product_id"
+                  },
+                  {
+                    "fieldName": "brand"
+                  },
+                  {
+                    "fieldName": "category_code"
+                  },
+                  {
+                    "fieldName": "category_level1"
+                  },
+                  {
+                    "fieldName": "revenue"
+                  },
+                  {
+                    "fieldName": "purchases"
+                  },
+                  {
+                    "fieldName": "view_to_purchase_rate"
+                  },
+                  {
+                    "fieldName": "cart_abandonment_rate_proxy"
+                  },
+                  {
+                    "fieldName": "sales_velocity_per_day"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 12,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "9137c4eb",
+      "displayName": "Real-time Business Monitoring",
+      "layout": [
+        {
+          "widget": {
+            "name": "viewing_as_3",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "acc0ctx1",
+                  "fields": [
+                    {
+                      "name": "viewing_as",
+                      "expression": "`viewing_as`"
+                    },
+                    {
+                      "name": "access_level",
+                      "expression": "`access_level`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "viewing_as"
+                  },
+                  {
+                    "fieldName": "access_level"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Viewing as (your Unity Catalog access)"
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "events_per_hour",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b9de1d8d",
+                  "fields": [
+                    {
+                      "name": "hourly(event_hour)",
+                      "expression": "DATE_TRUNC(\"HOUR\", `event_hour`)"
+                    },
+                    {
+                      "name": "sum(events)",
+                      "expression": "SUM(`events`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Events per hour (last 48 hours of data)"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "hourly(event_hour)",
+                  "displayName": "Hour",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(events)",
+                  "displayName": "events",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "purchases_revenue_hour",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b9de1d8d",
+                  "fields": [
+                    {
+                      "name": "hourly(event_hour)",
+                      "expression": "DATE_TRUNC(\"HOUR\", `event_hour`)"
+                    },
+                    {
+                      "name": "sum(purchases)",
+                      "expression": "SUM(`purchases`)"
+                    },
+                    {
+                      "name": "sum(revenue)",
+                      "expression": "SUM(`revenue`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Purchases and revenue per hour"
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "hourly(event_hour)",
+                  "displayName": "Hour",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "primary": {
+                    "scale": {
+                      "type": "quantitative"
+                    },
+                    "fields": [
+                      {
+                        "fieldName": "sum(purchases)",
+                        "displayName": "purchases"
+                      }
+                    ]
+                  },
+                  "secondary": {
+                    "scale": {
+                      "type": "quantitative"
+                    },
+                    "fields": [
+                      {
+                        "fieldName": "sum(revenue)",
+                        "displayName": "revenue"
+                      }
+                    ]
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 3,
+            "width": 6,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "latency_per_file",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0bbe1b79",
+                  "fields": [
+                    {
+                      "name": "replay_hour",
+                      "expression": "`replay_hour`"
+                    },
+                    {
+                      "name": "sum(latency_minutes)",
+                      "expression": "SUM(`latency_minutes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "File → Gold latency per replayed hour (minutes, target 5)"
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "replay_hour",
+                  "displayName": "Replay hour",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(latency_minutes)",
+                  "displayName": "Latency (minutes)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 10,
+            "width": 12,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "latest_arrivals",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0bbe1b79",
+                  "fields": [
+                    {
+                      "name": "replay_hour",
+                      "expression": "`replay_hour`"
+                    },
+                    {
+                      "name": "rows",
+                      "expression": "`rows`"
+                    },
+                    {
+                      "name": "latency_minutes",
+                      "expression": "`latency_minutes`"
+                    },
+                    {
+                      "name": "within_freshness_target",
+                      "expression": "`within_freshness_target`"
+                    },
+                    {
+                      "name": "file_created_at",
+                      "expression": "`file_created_at`"
+                    },
+                    {
+                      "name": "gold_loaded_at",
+                      "expression": "`gold_loaded_at`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`file_created_at`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Latest arrivals and freshness",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "replay_hour"
+                  },
+                  {
+                    "fieldName": "rows"
+                  },
+                  {
+                    "fieldName": "latency_minutes"
+                  },
+                  {
+                    "fieldName": "within_freshness_target"
+                  },
+                  {
+                    "fieldName": "file_created_at"
+                  },
+                  {
+                    "fieldName": "gold_loaded_at"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 17,
+            "width": 12,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "note_latency",
+            "multilineTextboxSpec": {
+              "lines": [
+                "*Note: replay hours 00, 01 and 03 were released during development and processed later by manual runs, so their latency includes waiting time. Orchestrated runs are measured by pipeline_monitor (governance.pipeline_monitoring_log).*"
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 25,
+            "width": 12,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "acc0page",
+      "displayName": "Access & Security",
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1",
+      "layout": [
+        {
+          "widget": {
+            "name": "viewing_as_security",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "acc0ctx1",
+                  "fields": [
+                    {
+                      "name": "viewing_as",
+                      "expression": "`viewing_as`"
+                    },
+                    {
+                      "name": "access_level",
+                      "expression": "`access_level`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "viewing_as"
+                  },
+                  {
+                    "fieldName": "access_level"
+                  }
+                ]
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Viewing as (your Unity Catalog access)"
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "role_model",
+            "multilineTextboxSpec": {
+              "lines": [
+                "### Role model (least privilege)\n",
+                "| Role (group) | Rows | Customer PII | Tables |\n",
+                "|---|---|---|---|\n",
+                "| Data owner (`ecom_data_owners`) | all | unmasked | all layers |\n",
+                "| Engineer (`ecom_engineers`) | all | masked | read-only in staging / prod |\n",
+                "| Electronics analyst (`ecom_analysts_electronics`) | electronics only | masked | curated Gold |\n",
+                "| Appliances analyst (`ecom_analysts_appliances`) | appliances only | masked | curated Gold |\n",
+                "| Business viewer (`ecom_business_viewers`) | aggregates only | none | daily / hourly KPIs |\n",
+                "\n",
+                "Published with **individual data permissions**: every viewer runs the queries with their own rights. ",
+                "Widgets on tables a role may not read show a permission message, which is least privilege working as designed. ",
+                "To compare roles, open this dashboard in a second browser window signed in as another user."
+              ]
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 7,
+            "height": 9
+          }
+        },
+        {
+          "widget": {
+            "name": "visible_categories",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "acc0cat2",
+                  "fields": [
+                    {
+                      "name": "category_level1",
+                      "expression": "`category_level1`"
+                    },
+                    {
+                      "name": "sum(products_visible)",
+                      "expression": "SUM(`products_visible`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "category_level1",
+                  "displayName": "Category",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(products_visible)",
+                  "displayName": "Products you can see",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "frame": {
+                "showTitle": true,
+                "title": "Categories visible to you (Unity Catalog row filter)"
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 3,
+            "width": 5,
+            "height": 9
+          }
+        }
+      ]
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}

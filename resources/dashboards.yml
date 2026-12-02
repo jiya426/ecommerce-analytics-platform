@@ -1,0 +1,24 @@
+# AI/BI dashboard deployed as code (Step 6.4).
+# The .lvdash.json queries use 2-part names (gold_layer.<table>); dataset_catalog sets the
+# catalog per target, so dev/staging/prod each read their own catalog from the same file.
+# embed_credentials: false = individual data permissions: every viewer queries with their own
+# Unity Catalog rights, so the row filter and column masks still apply on the dashboard.
+# No refresh schedule here: an hourly schedule is enabled only for demos (cost control).
+resources:
+  dashboards:
+    ecommerce_analytics_dashboard:
+      display_name: E-Commerce Analytics Dashboard (${var.environment})
+      file_path: ../src/dashboards/ecommerce_analytics.lvdash.json
+      warehouse_id: ${var.warehouse_id}
+      dataset_catalog: ${var.catalog}
+      dataset_schema: gold_layer
+      embed_credentials: false
+      permissions:
+        - group_name: ecom_engineers
+          level: CAN_READ
+        - group_name: ecom_analysts_electronics
+          level: CAN_READ
+        - group_name: ecom_analysts_appliances
+          level: CAN_READ
+        - group_name: ecom_business_viewers
+          level: CAN_READ
