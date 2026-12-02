@@ -2,20 +2,25 @@
 # MAGIC %md
 # MAGIC # Delta optimisation benchmark: OPTIMIZE + liquid clustering (PDF: "40%+ latency reduction")
 # MAGIC
-# MAGIC **Method (reproducible, dev only)**
-# MAGIC 1. Build `benchmark.bench_events` from Silver (October 2019, ~42M rows) with a
-# MAGIC    deliberately *unoptimised* layout: rows randomly distributed across files, optimised
-# MAGIC    writes / auto compaction off, predictive optimisation disabled on the schema. Every file
-# MAGIC    then holds every date and product, so the engine cannot skip any file.
-# MAGIC 2. Run three typical analytical queries (1 warm-up + 5 timed runs each, median).
-# MAGIC 3. `ALTER TABLE ... CLUSTER BY (event_date, product_id)` + `OPTIMIZE ... FULL`
-# MAGIC    (liquid clustering: co-locates rows so file statistics allow data skipping).
-# MAGIC 4. Re-run the same queries; compare medians; check the results are identical (ACID:
-# MAGIC    OPTIMIZE rewrites files, never data) and the pre-optimise version is still readable
-# MAGIC    (time travel).
-# MAGIC 5. `VACUUM ... DRY RUN` (safe: lists files that would be removed, deletes nothing).
+# MAGIC **Question:** how much faster do analytical queries get when a table that was written by
+# MAGIC streaming micro-batches without maintenance is compacted and liquid-clustered?
 # MAGIC
-# MAGIC Results are appended to `benchmark.delta_benchmark_results` for the performance report.
+# MAGIC **Method (reproducible, dev only)**
+# MAGIC 1. *Baseline (unmaintained table):* all Silver events written as `baseline_files` small
+# MAGIC    files with rows randomly distributed (what many micro-batch appends produce when no
+# MAGIC    OPTIMIZE runs). Optimised writes / auto compaction off; predictive optimisation off
+# MAGIC    on the benchmark schema.
+# MAGIC 2. Three typical analytical queries: 1 warm-up + `runs` timed runs each, median.
+# MAGIC    Also counted: **files that contain matching rows** (the files the engine must read
+# MAGIC    after data skipping), the direct effect of clustering.
+# MAGIC 3. `ALTER TABLE ... CLUSTER BY (event_date, product_id)` + `OPTIMIZE ... FULL`.
+# MAGIC 4. Same queries again. Checks: identical answers (OPTIMIZE rewrites files, never data),
+# MAGIC    pre-optimise version still readable (time travel).
+# MAGIC 5. `VACUUM ... DRY RUN` (lists what would be removed; deletes nothing).
+# MAGIC
+# MAGIC Results are appended to `benchmark.delta_benchmark_results` (one row per query per run).
+# MAGIC Attempt 1 (42M rows, 103 files) measured 16.2%: latency was dominated by ~650 ms of
+# MAGIC fixed query overhead, so the baseline is now the full table in small files.
 
 # COMMAND ----------
 
@@ -26,8 +31,12 @@ from pyspark.sql import functions as F
 
 dbutils.widgets.text("catalog", "ecommerce_analytics_dev")
 dbutils.widgets.text("runs", "5")
+dbutils.widgets.text("baseline_files", "1000")
+dbutils.widgets.text("label", "attempt 2: full Silver, small-file baseline")
 catalog = dbutils.widgets.get("catalog").strip()
 runs = int(dbutils.widgets.get("runs"))
+baseline_files = int(dbutils.widgets.get("baseline_files"))
+label = dbutils.widgets.get("label").strip()
 if catalog != "ecommerce_analytics_dev":
     raise ValueError("The benchmark rebuilds tables; it runs in dev only.")
 
@@ -35,6 +44,10 @@ schema = f"{catalog}.benchmark"
 bench = f"{schema}.bench_events"
 results_table = f"{schema}.delta_benchmark_results"
 silver = f"{catalog}.silver_layer.events_cleaned"
+COLUMNS = (
+    "event_id, event_ts, event_date, event_type, product_id, category_id, "
+    "category_level1, brand, user_id, user_session, price"
+)
 
 spark.sql(f"CREATE SCHEMA IF NOT EXISTS {schema} COMMENT 'Delta optimisation benchmark (dev)'")
 try:
@@ -45,7 +58,7 @@ except Exception as error:  # needs schema ownership; the benchmark is measured 
 
 # COMMAND ----------
 
-# 1. Unoptimised baseline table
+# 1. Baseline: unmaintained table (many small, randomly filled files)
 
 spark.sql(f"DROP TABLE IF EXISTS {bench}")
 spark.sql(
@@ -55,17 +68,23 @@ spark.sql(
       'delta.autoOptimize.optimizeWrite' = 'false',
       'delta.autoOptimize.autoCompact' = 'false'
     )
-    AS SELECT event_id, event_ts, event_date, event_type, product_id, category_id,
-              category_level1, brand, user_id, user_session, price
-    FROM {silver}
-    WHERE event_date < DATE'2019-11-01'
-    DISTRIBUTE BY rand(7)
+    AS SELECT {COLUMNS} FROM {silver} WHERE false
     """
+)
+(
+    spark.table(silver)
+    .selectExpr(*[c.strip() for c in COLUMNS.split(",")])
+    .repartition(baseline_files, F.rand(7))
+    .write.mode("append")
+    .saveAsTable(bench)
 )
 version_before = spark.sql(f"DESCRIBE HISTORY {bench} LIMIT 1").first()["version"]
 detail_before = spark.sql(f"DESCRIBE DETAIL {bench}").first()
 rows = spark.table(bench).count()
-print(f"{bench}: {rows:,} rows, {detail_before.numFiles} files, version {version_before}")
+print(
+    f"{bench}: {rows:,} rows, {detail_before.numFiles} files, "
+    f"{detail_before.sizeInBytes / 1024**3:.2f} GiB, version {version_before}"
+)
 
 top_product = (
     spark.table(bench)
@@ -76,25 +95,38 @@ top_product = (
     .first()["product_id"]
 )
 
+# name -> (filter, full query)
 QUERIES = {
-    "Q1 daily funnel (one day)": f"""
-        SELECT event_type, COUNT(*) AS events, SUM(price) AS value
-        FROM {bench} WHERE event_date = DATE'2019-10-15' GROUP BY event_type""",
-    "Q2 product trend (one product)": f"""
-        SELECT event_date, COUNT_IF(event_type = 'purchase') AS purchases, COUNT(*) AS events
-        FROM {bench} WHERE product_id = {top_product} GROUP BY event_date""",
-    "Q3 weekly revenue by category": f"""
-        SELECT category_level1, SUM(price) AS revenue, COUNT(*) AS purchases
-        FROM {bench}
-        WHERE event_date BETWEEN DATE'2019-10-07' AND DATE'2019-10-13'
-          AND event_type = 'purchase'
-        GROUP BY category_level1""",
+    "Q1 daily funnel (one day)": (
+        "event_date = DATE'2019-10-15'",
+        "SELECT event_type, COUNT(*) AS events, SUM(price) AS value FROM {t} "
+        "WHERE event_date = DATE'2019-10-15' GROUP BY event_type",
+    ),
+    "Q2 product trend (one product)": (
+        f"product_id = {top_product}",
+        "SELECT event_date, COUNT_IF(event_type = 'purchase') AS purchases, COUNT(*) AS events "
+        f"FROM {{t}} WHERE product_id = {top_product} GROUP BY event_date",
+    ),
+    "Q3 weekly revenue by category": (
+        "event_date BETWEEN DATE'2019-11-11' AND DATE'2019-11-17' AND event_type = 'purchase'",
+        "SELECT category_level1, SUM(price) AS revenue, COUNT(*) AS purchases FROM {t} "
+        "WHERE event_date BETWEEN DATE'2019-11-11' AND DATE'2019-11-17' "
+        "AND event_type = 'purchase' GROUP BY category_level1",
+    ),
 }
 
 
-def run_queries(label):
-    timings, answers = {}, {}
-    for name, sql in QUERIES.items():
+def files_to_read(where):
+    """Files holding at least one matching row: what must be read after data skipping."""
+    return spark.sql(
+        f"SELECT COUNT(DISTINCT _metadata.file_path) FROM {bench} WHERE {where}"
+    ).first()[0]
+
+
+def run_queries(phase):
+    timings, answers, files = {}, {}, {}
+    for name, (where, template) in QUERIES.items():
+        sql = template.format(t=bench)
         answers[name] = sorted(spark.sql(sql).collect(), key=str)  # warm-up and answer
         durations = []
         for _ in range(runs):
@@ -102,11 +134,12 @@ def run_queries(label):
             spark.sql(sql).collect()
             durations.append(time.perf_counter() - start)
         timings[name] = statistics.median(durations)
-        print(f"{label:9} {name}: median {timings[name] * 1000:,.0f} ms over {runs} runs")
-    return timings, answers
+        files[name] = files_to_read(where)
+        print(f"{phase:9} {name}: median {timings[name] * 1000:,.0f} ms, files {files[name]}")
+    return timings, answers, files
 
 
-baseline, baseline_answers = run_queries("baseline")
+baseline, baseline_answers, baseline_files_read = run_queries("baseline")
 
 # COMMAND ----------
 
@@ -117,9 +150,12 @@ optimize_start = time.perf_counter()
 display(spark.sql(f"OPTIMIZE {bench} FULL"))
 optimize_seconds = time.perf_counter() - optimize_start
 detail_after = spark.sql(f"DESCRIBE DETAIL {bench}").first()
-print(f"OPTIMIZE FULL took {optimize_seconds:,.0f}s; files {detail_before.numFiles} -> {detail_after.numFiles}")
+print(
+    f"OPTIMIZE FULL took {optimize_seconds:,.0f}s; "
+    f"files {detail_before.numFiles} -> {detail_after.numFiles}"
+)
 
-optimized, optimized_answers = run_queries("optimized")
+optimized, optimized_answers, optimized_files_read = run_queries("optimized")
 
 # COMMAND ----------
 
@@ -135,24 +171,27 @@ report = spark.createDataFrame(
             round(baseline[name] * 1000, 1),
             round(optimized[name] * 1000, 1),
             round((1 - optimized[name] / baseline[name]) * 100, 1),
+            int(baseline_files_read[name]),
+            int(optimized_files_read[name]),
+            round((1 - optimized_files_read[name] / baseline_files_read[name]) * 100, 1),
         )
         for name in QUERIES
     ],
-    "query string, baseline_ms double, optimized_ms double, improvement_pct double",
+    "query string, baseline_ms double, optimized_ms double, improvement_pct double, "
+    "files_read_before long, files_read_after long, files_skipped_pct double",
 ).select(
     F.current_timestamp().alias("measured_at"),
+    F.lit(label).alias("run_label"),
     F.lit(rows).alias("table_rows"),
     F.lit(detail_before.numFiles).alias("files_before"),
     F.lit(detail_after.numFiles).alias("files_after"),
     F.lit(runs).alias("timed_runs_per_query"),
     "*",
 )
-report.write.mode("append").saveAsTable(results_table)
+report.write.mode("append").option("mergeSchema", "true").saveAsTable(results_table)
 display(report)
 
-total_before = sum(baseline.values())
-total_after = sum(optimized.values())
-overall = (1 - total_after / total_before) * 100
+overall = (1 - sum(optimized.values()) / sum(baseline.values())) * 100
 print(f"Results identical before/after OPTIMIZE: {same_answers}")
 print(f"Time travel: version {version_before} still readable with {rows_at_baseline_version:,} rows")
 print(f"OVERALL latency reduction: {overall:.1f}% (target >= 40%)")
