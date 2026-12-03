@@ -1,0 +1,327 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1120" viewBox="0 0 1760 1120" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#1B2A38" flood-opacity="0.10"/></filter><marker id="a_2563B0" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2563B0"/></marker><marker id="s_2563B0" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2563B0"/></marker><marker id="a_F08A24" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#F08A24"/></marker><marker id="s_F08A24" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#F08A24"/></marker><marker id="a_2E9D5B" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2E9D5B"/></marker><marker id="s_2E9D5B" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#2E9D5B"/></marker><marker id="a_7B5EA7" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7B5EA7"/></marker><marker id="s_7B5EA7" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#7B5EA7"/></marker><marker id="a_5B6B7A" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5B6B7A"/></marker><marker id="s_5B6B7A" markerWidth="10" markerHeight="10" refX="2" refY="5" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#5B6B7A"/></marker></defs>
+<rect width="1760" height="1120" fill="#F6F8FA"/>
+<text x="40" y="46" font-family="Inter" font-size="26" font-weight="bold" fill="#10202F" text-anchor="start">E-Commerce Analytics Platform: solution architecture</text>
+<text x="40" y="72" font-family="Inter" font-size="14" font-weight="normal" fill="#5B6B7A" text-anchor="start">Azure Databricks lakehouse (Lakeflow, Unity Catalog), deployed from GitHub with Databricks Asset Bundles</text>
+<rect x="30" y="100" width="255" height="760" rx="12" fill="#FBFCFD" stroke="#E3E8EE" stroke-width="1.2"/>
+<path d="M42,100 h231 a12,12 0 0 1 12,12 v34 h-255 v-34 a12,12 0 0 1 12,-12 z" fill="#FBE9DC"/>
+<text x="157.5" y="130" font-family="Inter" font-size="17" font-weight="bold" fill="#10202F" text-anchor="middle">Data Sources</text>
+<rect x="300" y="100" width="300" height="760" rx="12" fill="#FBFCFD" stroke="#E3E8EE" stroke-width="1.2"/>
+<path d="M312,100 h276 a12,12 0 0 1 12,12 v34 h-300 v-34 a12,12 0 0 1 12,-12 z" fill="#DDE9F8"/>
+<text x="450.0" y="130" font-family="Inter" font-size="17" font-weight="bold" fill="#10202F" text-anchor="middle">Storage &amp; Landing Layer</text>
+<rect x="615" y="100" width="820" height="760" rx="12" fill="#FBFCFD" stroke="#E3E8EE" stroke-width="1.2"/>
+<path d="M627,100 h796 a12,12 0 0 1 12,12 v34 h-820 v-34 a12,12 0 0 1 12,-12 z" fill="#1F9E92"/>
+<g transform="translate(633,109)"><rect x="11" y="-1" width="6" height="7" fill="#FFFFFF" transform="rotate(0 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#FFFFFF" transform="rotate(45 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#FFFFFF" transform="rotate(90 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#FFFFFF" transform="rotate(135 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#FFFFFF" transform="rotate(180 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#FFFFFF" transform="rotate(225 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#FFFFFF" transform="rotate(270 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#FFFFFF" transform="rotate(315 14 14)"/><circle cx="14" cy="14" r="9" fill="#FFFFFF"/><circle cx="14" cy="14" r="4" fill="#FFFFFF"/></g>
+<text x="671" y="130" font-family="Inter" font-size="17" font-weight="bold" fill="#FFFFFF" text-anchor="start">E-Commerce Lakehouse (Azure Databricks)</text>
+<rect x="1450" y="100" width="280" height="760" rx="12" fill="#FBFCFD" stroke="#E3E8EE" stroke-width="1.2"/>
+<path d="M1462,100 h256 a12,12 0 0 1 12,12 v34 h-280 v-34 a12,12 0 0 1 12,-12 z" fill="#E4EEE6"/>
+<text x="1590.0" y="130" font-family="Inter" font-size="17" font-weight="bold" fill="#10202F" text-anchor="middle">Consumption</text>
+<rect x="45" y="160" width="225" height="150" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(57,171)"><path d="M0,0 h16 l7,7 v21 h-23 z" fill="#FFFFFF" stroke="#F08A24" stroke-width="1.6"/><path d="M16,0 v7 h7" fill="none" stroke="#F08A24" stroke-width="1.6"/><line x1="4" y1="11" x2="19" y2="11" stroke="#F08A24" stroke-width="1.3"/><line x1="4" y1="16" x2="19" y2="16" stroke="#F08A24" stroke-width="1.3"/><line x1="4" y1="21" x2="19" y2="21" stroke="#F08A24" stroke-width="1.3"/></g>
+<text x="95" y="187" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Kaggle dataset</text>
+<text x="95" y="205" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">eCommerce behavior data</text>
+<circle cx="63" cy="219" r="2.6" fill="#F08A24"/>
+<text x="72" y="223" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">multi-category store</text>
+<circle cx="63" cy="235.5" r="2.6" fill="#F08A24"/>
+<text x="72" y="239.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">Oct–Nov 2019</text>
+<circle cx="63" cy="252.0" r="2.6" fill="#F08A24"/>
+<text x="72" y="256.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">109,950,743 events</text>
+<circle cx="63" cy="268.5" r="2.6" fill="#F08A24"/>
+<text x="72" y="272.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">0 malformed rows</text>
+<rect x="45" y="325" width="225" height="82" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(57,336)"><path d="M0,0 h16 l7,7 v21 h-23 z" fill="#FFFFFF" stroke="#5B6B7A" stroke-width="1.6"/><path d="M16,0 v7 h7" fill="none" stroke="#5B6B7A" stroke-width="1.6"/><line x1="4" y1="11" x2="19" y2="11" stroke="#5B6B7A" stroke-width="1.3"/><line x1="4" y1="16" x2="19" y2="16" stroke="#5B6B7A" stroke-width="1.3"/><line x1="4" y1="21" x2="19" y2="21" stroke="#5B6B7A" stroke-width="1.3"/></g>
+<text x="95" y="352" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">2019-Oct.csv</text>
+<text x="95" y="370" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">42.4M rows · 5.7 GB</text>
+<rect x="45" y="420" width="225" height="82" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(57,431)"><path d="M0,0 h16 l7,7 v21 h-23 z" fill="#FFFFFF" stroke="#5B6B7A" stroke-width="1.6"/><path d="M16,0 v7 h7" fill="none" stroke="#5B6B7A" stroke-width="1.6"/><line x1="4" y1="11" x2="19" y2="11" stroke="#5B6B7A" stroke-width="1.3"/><line x1="4" y1="16" x2="19" y2="16" stroke="#5B6B7A" stroke-width="1.3"/><line x1="4" y1="21" x2="19" y2="21" stroke="#5B6B7A" stroke-width="1.3"/></g>
+<text x="95" y="447" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">2019-Nov.csv</text>
+<text x="95" y="465" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">67.5M rows · 9.0 GB</text>
+<rect x="45" y="520" width="225" height="128" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" stroke-dasharray="5,4" filter="url(#sh)"/>
+<g transform="translate(57,531)"><rect x="0" y="0" width="28" height="26" rx="4" fill="#FFFFFF" stroke="#F08A24" stroke-width="1.6"/><rect x="5" y="14" width="4" height="8" fill="#F08A24"/><rect x="12" y="9" width="4" height="13" fill="#F08A24"/><rect x="19" y="5" width="4" height="17" fill="#F08A24"/></g>
+<text x="95" y="547" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Dataset profiling</text>
+<text x="95" y="565" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">one-off job</text>
+<circle cx="63" cy="579" r="2.6" fill="#F08A24"/>
+<text x="72" y="583" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">130,750 duplicate events</text>
+<circle cx="63" cy="595.5" r="2.6" fill="#F08A24"/>
+<text x="72" y="599.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">32% missing category</text>
+<circle cx="63" cy="612.0" r="2.6" fill="#F08A24"/>
+<text x="72" y="616.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">→ design decisions D1–D12</text>
+<rect x="315" y="160" width="270" height="150" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(327,171)"><path d="M8,24 h20 a7,7 0 0 0 0,-14 a10,10 0 0 0 -19,-2 a8,8 0 0 0 -1,16 z" fill="#2563B0" opacity="0.9"/></g>
+<text x="365" y="187" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">ADLS Gen2</text>
+<text x="365" y="205" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">sanvidatabricks (HNS, private)</text>
+<circle cx="333" cy="219" r="2.6" fill="#2563B0"/>
+<text x="342" y="223" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">landing · source files</text>
+<circle cx="333" cy="235.5" r="2.6" fill="#2563B0"/>
+<text x="342" y="239.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">lakehouse-dev / -staging / -prod</text>
+<circle cx="333" cy="252.0" r="2.6" fill="#2563B0"/>
+<text x="342" y="256.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">managed identity access</text>
+<circle cx="333" cy="268.5" r="2.6" fill="#2563B0"/>
+<text x="342" y="272.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">(access connector)</text>
+<rect x="315" y="325" width="270" height="150" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(327,336)"><rect x="0" y="5.0" width="26.0" height="20.0" fill="#2563B0" opacity="0.85"/><ellipse cx="13.0" cy="5.0" rx="13.0" ry="5.0" fill="#2563B0"/><ellipse cx="13.0" cy="5.0" rx="11.0" ry="4.0" fill="#FFFFFF" opacity="0.35"/><ellipse cx="13.0" cy="25.0" rx="13.0" ry="5.0" fill="#2563B0"/><path d="M0,14.0 a13.0,5.0 0 0 0 26.0,0" stroke="#FFFFFF" stroke-width="1.2" fill="none" opacity="0.6"/></g>
+<text x="365" y="352" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Landing zone volume</text>
+<text x="365" y="370" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">&lt;catalog&gt;.bronze_layer.landing_zone</text>
+<circle cx="333" cy="384" r="2.6" fill="#2563B0"/>
+<text x="342" y="388" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">pending/replay_hour=00…23</text>
+<circle cx="333" cy="400.5" r="2.6" fill="#2563B0"/>
+<text x="342" y="404.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">incoming/ (new files)</text>
+<circle cx="333" cy="417.0" r="2.6" fill="#2563B0"/>
+<text x="342" y="421.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">one volume per environment</text>
+<rect x="315" y="490" width="270" height="158" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" stroke-dasharray="5,4" filter="url(#sh)"/>
+<g transform="translate(327,501)"><circle cx="14" cy="14" r="12" fill="#FFFFFF" stroke="#7B5EA7" stroke-width="2.4"/><path d="M14,7 v7 l5,3" stroke="#7B5EA7" stroke-width="2.4" fill="none"/></g>
+<text x="365" y="517" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Replay harness</text>
+<text x="365" y="535" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">job: landing_replay</text>
+<circle cx="333" cy="549" r="2.6" fill="#7B5EA7"/>
+<text x="342" y="553" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">holds out 2019-11-30</text>
+<circle cx="333" cy="565.5" r="2.6" fill="#7B5EA7"/>
+<text x="342" y="569.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">releases 1 hour per run</text>
+<circle cx="333" cy="582.0" r="2.6" fill="#7B5EA7"/>
+<text x="342" y="586.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">= real streaming arrivals</text>
+<circle cx="333" cy="598.5" r="2.6" fill="#7B5EA7"/>
+<text x="342" y="602.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">+ quality probe (bad rows,</text>
+<text x="342" y="619.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">new column)</text>
+<rect x="635" y="160" width="780" height="70" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(647,171)"><rect x="11" y="-1" width="6" height="7" fill="#1F9E92" transform="rotate(0 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#1F9E92" transform="rotate(45 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#1F9E92" transform="rotate(90 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#1F9E92" transform="rotate(135 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#1F9E92" transform="rotate(180 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#1F9E92" transform="rotate(225 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#1F9E92" transform="rotate(270 14 14)"/><rect x="11" y="-1" width="6" height="7" fill="#1F9E92" transform="rotate(315 14 14)"/><circle cx="14" cy="14" r="9" fill="#1F9E92"/><circle cx="14" cy="14" r="4" fill="#FFFFFF"/></g>
+<text x="685" y="187" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Lakeflow Spark Declarative Pipeline: ecommerce-medallion-&lt;env&gt;</text>
+<text x="685" y="205" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">serverless · triggered · streaming tables + materialized views · expectations · AUTO CDC</text>
+<rect x="635" y="252" width="250" height="250" rx="10" fill="#FFFFFF" stroke="#E8B98A" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(647,263)"><rect x="0" y="5.0" width="26.0" height="20.0" fill="#C77D3A" opacity="0.85"/><ellipse cx="13.0" cy="5.0" rx="13.0" ry="5.0" fill="#C77D3A"/><ellipse cx="13.0" cy="5.0" rx="11.0" ry="4.0" fill="#FFFFFF" opacity="0.35"/><ellipse cx="13.0" cy="25.0" rx="13.0" ry="5.0" fill="#C77D3A"/><path d="M0,14.0 a13.0,5.0 0 0 0 26.0,0" stroke="#FFFFFF" stroke-width="1.2" fill="none" opacity="0.6"/></g>
+<text x="685" y="279" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Bronze</text>
+<text x="685" y="297" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">events_raw (append-only)</text>
+<circle cx="653" cy="311" r="2.6" fill="#C77D3A"/>
+<text x="662" y="315" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">backfill flow (batch, once)</text>
+<circle cx="653" cy="327.5" r="2.6" fill="#C77D3A"/>
+<text x="662" y="331.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">Auto Loader flow (incoming/)</text>
+<circle cx="653" cy="344.0" r="2.6" fill="#C77D3A"/>
+<text x="662" y="348.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">schema hints + new columns</text>
+<circle cx="653" cy="360.5" r="2.6" fill="#C77D3A"/>
+<text x="662" y="364.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">_rescued_data</text>
+<circle cx="653" cy="377.0" r="2.6" fill="#C77D3A"/>
+<text x="662" y="381.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">audit: source_file,</text>
+<text x="662" y="397.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">created_at, ingestion_timestamp</text>
+<circle cx="653" cy="410.0" r="2.6" fill="#C77D3A"/>
+<text x="662" y="414.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">warn-only expectations</text>
+<rect x="900" y="252" width="250" height="250" rx="10" fill="#FFFFFF" stroke="#C9CED3" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(912,263)"><rect x="0" y="5.0" width="26.0" height="20.0" fill="#8D9396" opacity="0.85"/><ellipse cx="13.0" cy="5.0" rx="13.0" ry="5.0" fill="#8D9396"/><ellipse cx="13.0" cy="5.0" rx="11.0" ry="4.0" fill="#FFFFFF" opacity="0.35"/><ellipse cx="13.0" cy="25.0" rx="13.0" ry="5.0" fill="#8D9396"/><path d="M0,14.0 a13.0,5.0 0 0 0 26.0,0" stroke="#FFFFFF" stroke-width="1.2" fill="none" opacity="0.6"/></g>
+<text x="950" y="279" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Silver</text>
+<text x="950" y="297" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">events_cleaned</text>
+<circle cx="918" cy="311" r="2.6" fill="#8D9396"/>
+<text x="927" y="315" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">parse UTC time, event_id</text>
+<circle cx="918" cy="327.5" r="2.6" fill="#8D9396"/>
+<text x="927" y="331.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">7 quality rules</text>
+<circle cx="918" cy="344.0" r="2.6" fill="#8D9396"/>
+<text x="927" y="348.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">failures → events_quarantine</text>
+<text x="927" y="364.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">(dead-letter queue)</text>
+<circle cx="918" cy="377.0" r="2.6" fill="#8D9396"/>
+<text x="927" y="381.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">AUTO CDC SCD1 dedup</text>
+<circle cx="918" cy="393.5" r="2.6" fill="#8D9396"/>
+<text x="927" y="397.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">108,353,375 rows (dev run)</text>
+<circle cx="918" cy="410.0" r="2.6" fill="#8D9396"/>
+<text x="927" y="414.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">30-day time travel</text>
+<rect x="1165" y="252" width="250" height="250" rx="10" fill="#FFFFFF" stroke="#EBCB6E" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(1177,263)"><rect x="0" y="5.0" width="26.0" height="20.0" fill="#D6A624" opacity="0.85"/><ellipse cx="13.0" cy="5.0" rx="13.0" ry="5.0" fill="#D6A624"/><ellipse cx="13.0" cy="5.0" rx="11.0" ry="4.0" fill="#FFFFFF" opacity="0.35"/><ellipse cx="13.0" cy="25.0" rx="13.0" ry="5.0" fill="#D6A624"/><path d="M0,14.0 a13.0,5.0 0 0 0 26.0,0" stroke="#FFFFFF" stroke-width="1.2" fill="none" opacity="0.6"/></g>
+<text x="1215" y="279" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Gold (star schema)</text>
+<text x="1215" y="297" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">facts, dimensions, marts</text>
+<circle cx="1183" cy="311" r="2.6" fill="#D6A624"/>
+<text x="1192" y="315" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">fact_events</text>
+<circle cx="1183" cy="327.5" r="2.6" fill="#D6A624"/>
+<text x="1192" y="331.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">dim_date · dim_product (SCD2, SK)</text>
+<circle cx="1183" cy="344.0" r="2.6" fill="#D6A624"/>
+<text x="1192" y="348.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">customer_metrics (masked)</text>
+<circle cx="1183" cy="360.5" r="2.6" fill="#D6A624"/>
+<text x="1192" y="364.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">product_performance (row filter)</text>
+<circle cx="1183" cy="377.0" r="2.6" fill="#D6A624"/>
+<text x="1192" y="381.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">agg_daily / hourly_kpis</text>
+<circle cx="1183" cy="393.5" r="2.6" fill="#D6A624"/>
+<text x="1192" y="397.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">PK/FK constraints</text>
+<circle cx="1183" cy="410.0" r="2.6" fill="#D6A624"/>
+<text x="1192" y="414.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">data_freshness</text>
+<polyline points="885,372 900,372" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<polyline points="1150,372 1165,372" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<text x="1147" y="364" font-family="Inter" font-size="1" font-weight="normal" fill="#10202F" text-anchor="start"></text>
+<rect x="635" y="520" width="385" height="128" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(647,531)"><rect x="0" y="0" width="30" height="24" rx="3" fill="#10202F"/><path d="M5,7 l5,4 l-5,4" stroke="#FFFFFF" stroke-width="2" fill="none"/><line x1="13" y1="16" x2="22" y2="16" stroke="#FFFFFF" stroke-width="2"/></g>
+<text x="685" y="547" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Orchestration job</text>
+<text x="685" y="565" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">ecommerce-medallion-orchestration-&lt;env&gt;</text>
+<circle cx="653" cy="579" r="2.6" fill="#10202F"/>
+<text x="662" y="583" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">apply_governance → land next hour →</text>
+<text x="662" y="599.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">refresh pipeline → integration tests</text>
+<text x="662" y="616.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">(24 checks) + pipeline_monitor</text>
+<circle cx="653" cy="628.5" r="2.6" fill="#10202F"/>
+<text x="662" y="632.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">hourly schedule (paused) · e-mail on failure</text>
+<rect x="1030" y="520" width="385" height="128" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(1042,531)"><rect x="0" y="0" width="28" height="26" rx="4" fill="#FFFFFF" stroke="#2E9D5B" stroke-width="1.6"/><rect x="5" y="14" width="4" height="8" fill="#2E9D5B"/><rect x="12" y="9" width="4" height="13" fill="#2E9D5B"/><rect x="19" y="5" width="4" height="17" fill="#2E9D5B"/></g>
+<text x="1080" y="547" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Quality &amp; performance</text>
+<text x="1080" y="565" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">measured, not assumed</text>
+<circle cx="1048" cy="579" r="2.6" fill="#2E9D5B"/>
+<text x="1057" y="583" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">quarantine rate ≤ 1% (monitor)</text>
+<circle cx="1048" cy="595.5" r="2.6" fill="#2E9D5B"/>
+<text x="1057" y="599.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">freshness file → Gold (5-min target)</text>
+<circle cx="1048" cy="612.0" r="2.6" fill="#2E9D5B"/>
+<text x="1057" y="616.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">OPTIMIZE + liquid clustering:</text>
+<text x="1057" y="632.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">−57.5% latency, −94–99.8% files read</text>
+<rect x="630" y="668" width="790" height="178" rx="10" fill="#FFFFFF" stroke="#9AA9B8" stroke-width="1.2" stroke-dasharray="6,5"/>
+<text x="648" y="692" font-family="Inter" font-size="13" font-weight="bold" fill="#10202F" text-anchor="start">Unity Catalog governance (one catalog per environment: ecommerce_analytics_dev · _staging · _prod)</text>
+<rect x="645" y="705" width="186" height="128" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(657,716)"><circle cx="10" cy="8" r="5" fill="#1F9E92"/><path d="M1,26 a9,9 0 0 1 18,0 z" fill="#1F9E92"/><circle cx="21" cy="10" r="4" fill="#1F9E92" opacity="0.6"/><path d="M15,26 a7,7 0 0 1 14,0 z" fill="#1F9E92" opacity="0.6"/></g>
+<text x="695" y="732" font-family="Inter" font-size="13.5" font-weight="bold" fill="#10202F" text-anchor="start">Access control</text>
+<text x="695" y="750" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">6 groups, least privilege</text>
+<circle cx="663" cy="764" r="2.6" fill="#1F9E92"/>
+<text x="672" y="768" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">owners · engineers</text>
+<circle cx="663" cy="780.5" r="2.6" fill="#1F9E92"/>
+<text x="672" y="784.5" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">automation (SP)</text>
+<circle cx="663" cy="797.0" r="2.6" fill="#1F9E92"/>
+<text x="672" y="801.0" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">analysts · viewers</text>
+<rect x="839" y="705" width="186" height="128" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(851,716)"><path d="M6,12 v-4 a7,7 0 0 1 14,0 v4" stroke="#7B5EA7" stroke-width="2.6" fill="none"/><rect x="2" y="12" width="22" height="16" rx="3" fill="#7B5EA7"/><circle cx="13" cy="20" r="2.6" fill="#FFFFFF"/></g>
+<text x="889" y="732" font-family="Inter" font-size="13.5" font-weight="bold" fill="#10202F" text-anchor="start">Row &amp; column</text>
+<text x="889" y="750" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">security functions</text>
+<circle cx="857" cy="764" r="2.6" fill="#7B5EA7"/>
+<text x="866" y="768" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">category row filter</text>
+<circle cx="857" cy="780.5" r="2.6" fill="#7B5EA7"/>
+<text x="866" y="784.5" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">mask_email</text>
+<circle cx="857" cy="797.0" r="2.6" fill="#7B5EA7"/>
+<text x="866" y="801.0" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">mask_user_id (salted)</text>
+<rect x="1033" y="705" width="186" height="128" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(1045,716)"><circle cx="8" cy="14" r="7" fill="none" stroke="#F2A93B" stroke-width="3"/><line x1="14" y1="14" x2="28" y2="14" stroke="#F2A93B" stroke-width="3"/><line x1="24" y1="14" x2="24" y2="20" stroke="#F2A93B" stroke-width="3"/></g>
+<text x="1083" y="732" font-family="Inter" font-size="13.5" font-weight="bold" fill="#10202F" text-anchor="start">Secrets &amp; identity</text>
+<text x="1083" y="750" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">no secrets in code</text>
+<circle cx="1051" cy="764" r="2.6" fill="#F2A93B"/>
+<text x="1060" y="768" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">Key Vault + scope</text>
+<circle cx="1051" cy="780.5" r="2.6" fill="#F2A93B"/>
+<text x="1060" y="784.5" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">OIDC for CI/CD</text>
+<circle cx="1051" cy="797.0" r="2.6" fill="#F2A93B"/>
+<text x="1060" y="801.0" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">managed identity</text>
+<rect x="1227" y="705" width="186" height="128" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(1239,716)"><path d="M13,0 l13,5 v9 c0,9 -6,14 -13,17 c-7,-3 -13,-8 -13,-17 v-9 z" fill="#C0504D"/><path d="M7,15 l4,4 l8,-9" stroke="#FFFFFF" stroke-width="2.4" fill="none"/></g>
+<text x="1277" y="732" font-family="Inter" font-size="13.5" font-weight="bold" fill="#10202F" text-anchor="start">Audit &amp; lineage</text>
+<text x="1277" y="750" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">Azure Monitor</text>
+<circle cx="1245" cy="764" r="2.6" fill="#C0504D"/>
+<text x="1254" y="768" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">UC audit → Log Analytics</text>
+<circle cx="1245" cy="780.5" r="2.6" fill="#C0504D"/>
+<text x="1254" y="784.5" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">denied-access alert</text>
+<circle cx="1245" cy="797.0" r="2.6" fill="#C0504D"/>
+<text x="1254" y="801.0" font-family="Inter" font-size="11" font-weight="normal" fill="#24323F" text-anchor="start">UC lineage</text>
+<rect x="1465" y="160" width="250" height="120" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(1477,171)"><rect x="0" y="0" width="30" height="24" rx="3" fill="#2E9D5B"/><path d="M5,7 l5,4 l-5,4" stroke="#FFFFFF" stroke-width="2" fill="none"/><line x1="13" y1="16" x2="22" y2="16" stroke="#FFFFFF" stroke-width="2"/></g>
+<text x="1515" y="187" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">SQL warehouse</text>
+<text x="1515" y="205" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">Serverless Starter Warehouse</text>
+<circle cx="1483" cy="219" r="2.6" fill="#2E9D5B"/>
+<text x="1492" y="223" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">SQL Editor &amp; BI queries</text>
+<circle cx="1483" cy="235.5" r="2.6" fill="#2E9D5B"/>
+<text x="1492" y="239.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">Photon, auto-stop</text>
+<rect x="1465" y="295" width="250" height="128" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(1477,306)"><circle cx="10" cy="8" r="5" fill="#2E9D5B"/><path d="M1,26 a9,9 0 0 1 18,0 z" fill="#2E9D5B"/><circle cx="21" cy="10" r="4" fill="#2E9D5B" opacity="0.6"/><path d="M15,26 a7,7 0 0 1 14,0 z" fill="#2E9D5B" opacity="0.6"/></g>
+<text x="1515" y="322" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Analysts</text>
+<text x="1515" y="340" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">electronics / appliances</text>
+<circle cx="1483" cy="354" r="2.6" fill="#2E9D5B"/>
+<text x="1492" y="358" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">curated Gold tables</text>
+<circle cx="1483" cy="370.5" r="2.6" fill="#2E9D5B"/>
+<text x="1492" y="374.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">own category only</text>
+<circle cx="1483" cy="387.0" r="2.6" fill="#2E9D5B"/>
+<text x="1492" y="391.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">PII masked</text>
+<rect x="1465" y="438" width="250" height="100" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(1477,449)"><circle cx="10" cy="8" r="5" fill="#1F9E92"/><path d="M1,26 a9,9 0 0 1 18,0 z" fill="#1F9E92"/><circle cx="21" cy="10" r="4" fill="#1F9E92" opacity="0.6"/><path d="M15,26 a7,7 0 0 1 14,0 z" fill="#1F9E92" opacity="0.6"/></g>
+<text x="1515" y="465" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Business viewers</text>
+<text x="1515" y="483" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">KPI tables only</text>
+<circle cx="1483" cy="497" r="2.6" fill="#1F9E92"/>
+<text x="1492" y="501" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">agg_daily_kpis</text>
+<circle cx="1483" cy="513.5" r="2.6" fill="#1F9E92"/>
+<text x="1492" y="517.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">agg_hourly_kpis</text>
+<rect x="1465" y="553" width="250" height="118" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" stroke-dasharray="5,4" filter="url(#sh)"/>
+<g transform="translate(1477,564)"><rect x="0" y="0" width="28" height="26" rx="4" fill="#FFFFFF" stroke="#2E9D5B" stroke-width="1.6"/><rect x="5" y="14" width="4" height="8" fill="#2E9D5B"/><rect x="12" y="9" width="4" height="13" fill="#2E9D5B"/><rect x="19" y="5" width="4" height="17" fill="#2E9D5B"/></g>
+<text x="1515" y="580" font-family="Inter" font-size="15" font-weight="bold" fill="#10202F" text-anchor="start">Dashboards</text>
+<text x="1515" y="598" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">planned (Step 6)</text>
+<circle cx="1483" cy="612" r="2.6" fill="#2E9D5B"/>
+<text x="1492" y="616" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">business KPIs</text>
+<circle cx="1483" cy="628.5" r="2.6" fill="#2E9D5B"/>
+<text x="1492" y="632.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">real-time freshness</text>
+<circle cx="1483" cy="645.0" r="2.6" fill="#2E9D5B"/>
+<text x="1492" y="649.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">resource usage</text>
+<rect x="30" y="880" width="1700" height="190" rx="12" fill="#FFF8F0" stroke="#F3C99A" stroke-width="1.2"/>
+<text x="48" y="908" font-family="Inter" font-size="15" font-weight="bold" fill="#8A4B10" text-anchor="start">CI/CD and environments: every staging / prod change goes through GitHub (no manual edits)</text>
+<rect x="45" y="922" width="318" height="132" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(57,933)"><circle cx="6" cy="5" r="4" fill="#F08A24"/><circle cx="6" cy="25" r="4" fill="#F08A24"/><circle cx="22" cy="11" r="4" fill="#F08A24"/><line x1="6" y1="9" x2="6" y2="21" stroke="#F08A24" stroke-width="2.4"/><path d="M22,15 c0,6 -16,4 -16,10" stroke="#F08A24" stroke-width="2.4" fill="none"/></g>
+<text x="95" y="949" font-family="Inter" font-size="14" font-weight="bold" fill="#10202F" text-anchor="start">GitHub repository</text>
+<text x="95" y="967" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">trunk-based: main + feature/*</text>
+<circle cx="63" cy="981" r="2.6" fill="#F08A24"/>
+<text x="72" y="985" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">protected main, pull requests</text>
+<circle cx="63" cy="997.5" r="2.6" fill="#F08A24"/>
+<text x="72" y="1001.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">self-review + CI must pass</text>
+<circle cx="63" cy="1014.0" r="2.6" fill="#F08A24"/>
+<text x="72" y="1018.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">Dependabot (grouped updates)</text>
+<rect x="382" y="922" width="318" height="132" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(394,933)"><rect x="0" y="0" width="30" height="24" rx="3" fill="#F08A24"/><path d="M5,7 l5,4 l-5,4" stroke="#FFFFFF" stroke-width="2" fill="none"/><line x1="13" y1="16" x2="22" y2="16" stroke="#FFFFFF" stroke-width="2"/></g>
+<text x="432" y="949" font-family="Inter" font-size="14" font-weight="bold" fill="#10202F" text-anchor="start">CI: ci.yml</text>
+<text x="432" y="967" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">on every pull request</text>
+<circle cx="400" cy="981" r="2.6" fill="#F08A24"/>
+<text x="409" y="985" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">ruff lint + format</text>
+<circle cx="400" cy="997.5" r="2.6" fill="#F08A24"/>
+<text x="409" y="1001.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">pytest unit tests</text>
+<circle cx="400" cy="1014.0" r="2.6" fill="#F08A24"/>
+<text x="409" y="1018.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">bundle validate dev/staging/prod</text>
+<rect x="719" y="922" width="318" height="132" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(731,933)"><circle cx="8" cy="14" r="7" fill="none" stroke="#F08A24" stroke-width="3"/><line x1="14" y1="14" x2="28" y2="14" stroke="#F08A24" stroke-width="3"/><line x1="24" y1="14" x2="24" y2="20" stroke="#F08A24" stroke-width="3"/></g>
+<text x="769" y="949" font-family="Inter" font-size="14" font-weight="bold" fill="#10202F" text-anchor="start">CD: deploy.yml</text>
+<text x="769" y="967" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">OIDC → service principal</text>
+<circle cx="737" cy="981" r="2.6" fill="#F08A24"/>
+<text x="746" y="985" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">merge to main → staging</text>
+<circle cx="737" cy="997.5" r="2.6" fill="#F08A24"/>
+<text x="746" y="1001.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">tag v*.*.* → prod (approval)</text>
+<circle cx="737" cy="1014.0" r="2.6" fill="#F08A24"/>
+<text x="746" y="1018.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">deploy → smoke test → run</text>
+<rect x="1056" y="922" width="318" height="132" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(1068,933)"><path d="M0,0 h16 l7,7 v21 h-23 z" fill="#FFFFFF" stroke="#F08A24" stroke-width="1.6"/><path d="M16,0 v7 h7" fill="none" stroke="#F08A24" stroke-width="1.6"/><line x1="4" y1="11" x2="19" y2="11" stroke="#F08A24" stroke-width="1.3"/><line x1="4" y1="16" x2="19" y2="16" stroke="#F08A24" stroke-width="1.3"/><line x1="4" y1="21" x2="19" y2="21" stroke="#F08A24" stroke-width="1.3"/></g>
+<text x="1106" y="949" font-family="Inter" font-size="14" font-weight="bold" fill="#10202F" text-anchor="start">Databricks Asset Bundle</text>
+<text x="1106" y="967" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">databricks.yml + environments/</text>
+<circle cx="1074" cy="981" r="2.6" fill="#F08A24"/>
+<text x="1083" y="985" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">dev: development mode</text>
+<circle cx="1074" cy="997.5" r="2.6" fill="#F08A24"/>
+<text x="1083" y="1001.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">staging / prod: run_as SP</text>
+<circle cx="1074" cy="1014.0" r="2.6" fill="#F08A24"/>
+<text x="1083" y="1018.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">1 pipeline + 5 jobs per env</text>
+<rect x="1393" y="922" width="318" height="132" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<g transform="translate(1405,933)"><rect x="0" y="5.0" width="26.0" height="20.0" fill="#F08A24" opacity="0.85"/><ellipse cx="13.0" cy="5.0" rx="13.0" ry="5.0" fill="#F08A24"/><ellipse cx="13.0" cy="5.0" rx="11.0" ry="4.0" fill="#FFFFFF" opacity="0.35"/><ellipse cx="13.0" cy="25.0" rx="13.0" ry="5.0" fill="#F08A24"/><path d="M0,14.0 a13.0,5.0 0 0 0 26.0,0" stroke="#FFFFFF" stroke-width="1.2" fill="none" opacity="0.6"/></g>
+<text x="1443" y="949" font-family="Inter" font-size="14" font-weight="bold" fill="#10202F" text-anchor="start">Environments</text>
+<text x="1443" y="967" font-family="Inter" font-size="11.5" font-weight="normal" fill="#5B6B7A" text-anchor="start">catalog + container per env</text>
+<circle cx="1411" cy="981" r="2.6" fill="#F08A24"/>
+<text x="1420" y="985" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">dev: developers build &amp; test</text>
+<circle cx="1411" cy="997.5" r="2.6" fill="#F08A24"/>
+<text x="1420" y="1001.5" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">staging: CI deploys, tests run</text>
+<circle cx="1411" cy="1014.0" r="2.6" fill="#F08A24"/>
+<text x="1420" y="1018.0" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">prod: tagged releases only</text>
+<polyline points="363,988 382,988" fill="none" stroke="#F08A24" stroke-width="2" marker-end="url(#a_F08A24)"/>
+<polyline points="700,988 719,988" fill="none" stroke="#F08A24" stroke-width="2" marker-end="url(#a_F08A24)"/>
+<polyline points="1037,988 1056,988" fill="none" stroke="#F08A24" stroke-width="2" marker-end="url(#a_F08A24)"/>
+<polyline points="1374,988 1393,988" fill="none" stroke="#F08A24" stroke-width="2" marker-end="url(#a_F08A24)"/>
+<polyline points="270,235 315,235" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<polyline points="450,310 450,325" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<polyline points="585,235 612,235 612,330 635,330" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<polyline points="585,400 620,400 620,360 635,360" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<polyline points="450,490 450,475" fill="none" stroke="#7B5EA7" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#a_7B5EA7)"/>
+<polyline points="1415,377 1440,377 1440,220 1465,220" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<polyline points="1440,359 1465,359" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<polyline points="1440,488 1465,488" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<polyline points="1440,377 1440,488" fill="none" stroke="#2563B0" stroke-width="2"/>
+<polyline points="827,520 827,505" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#a_5B6B7A)"/>
+<polyline points="1025,668 1025,648" fill="none" stroke="#2E9D5B" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#a_2E9D5B)"/>
+<polyline points="1222,668 1222,648" fill="none" stroke="#2E9D5B" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#a_2E9D5B)"/>
+<polyline points="1225,880 1225,850" fill="none" stroke="#F08A24" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#a_F08A24)"/>
+<text x="1235" y="870" font-family="Inter" font-size="11" font-weight="normal" fill="#F08A24" text-anchor="start">deploys</text>
+<rect x="1465" y="690" width="250" height="150" rx="10" fill="#FFFFFF" stroke="#D5DCE4" stroke-width="1.2" filter="url(#sh)"/>
+<text x="1479" y="714" font-family="Inter" font-size="13" font-weight="bold" fill="#10202F" text-anchor="start">Legend</text>
+<polyline points="1479,732 1519,732" fill="none" stroke="#2563B0" stroke-width="2" marker-end="url(#a_2563B0)"/>
+<text x="1529" y="736" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">data flow</text>
+<polyline points="1479,751 1519,751" fill="none" stroke="#F08A24" stroke-width="2" stroke-dasharray="6,4" marker-end="url(#a_F08A24)"/>
+<text x="1529" y="755" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">deployment (CI/CD)</text>
+<polyline points="1479,770 1519,770" fill="none" stroke="#2E9D5B" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#a_2E9D5B)"/>
+<text x="1529" y="774" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">governance applied</text>
+<polyline points="1479,789 1519,789" fill="none" stroke="#7B5EA7" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#a_7B5EA7)"/>
+<text x="1529" y="793" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">test harness</text>
+<polyline points="1479,808 1519,808" fill="none" stroke="#5B6B7A" stroke-width="2" stroke-dasharray="4,3" marker-end="url(#a_5B6B7A)"/>
+<text x="1529" y="812" font-family="Inter" font-size="11.5" font-weight="normal" fill="#24323F" text-anchor="start">orchestration</text>
+<text x="1479" y="832" font-family="Inter" font-size="10.5" font-weight="normal" fill="#5B6B7A" text-anchor="start" font-style="italic">dashed card = test harness / planned</text>
+<text x="40" y="1104" font-family="Inter" font-size="10.5" font-weight="normal" fill="#5B6B7A" text-anchor="start" font-style="italic">All components, names and numbers verified against the repository and the dev / staging runs (2 Dec 2026). Generic icons; no product logos.</text>
+<text x="1720" y="1104" font-family="Inter" font-size="11" font-weight="bold" fill="#5B6B7A" text-anchor="end">v4c.ai · Confidential</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYToyNWFkZDVjNi0xNGVjLTQwMmYtODgxNS0wZDgwOTM1MWU4MjQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaMoI7k6+fOk8JvEKgOt8lmcAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpjMDEwMTRjYS1lNGU3LTRmZjEtODE5YS03OWM0OTI5NmU0NTBscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNowTSdqXyszIiJOtICrsJS0AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggqS6FfmeIf4na5kgclxHfcsraslGLPY+SI1mBM7mnEYekZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaPIoGoX/jtd5N9tLmY3/GDIAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIGV84FQeYupE8GyPYCLrkfZC7F9eNNVXvJ1H9f11lxolZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GbOpZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjI1YWRkNWM2LTE0ZWMtNDAyZi04ODE1LTBkODA5MzUxZTgyNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjgyZGY5NTk3LTkzMTEtNDlkYy1iZjg4LWYwZDRkZTcwOThhNnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCpLoV+Z4h/idrmSByXEd9yytqyUYs9j5IjWYEzuacRh6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggO7hA3M2FUZLGfIfTbcN1MeJtaGxlDlMpkRx5upkDM/qiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggFES/5pqu4YD9N6IQjRa6e8+g+gwzumVqe3Vu3NvTT490Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQBWoX2KlVDqB/PZxSHTKO43AoKJpMFEREs8gEMXX8uEeKlMN/MxOOHTYZlpZHwao+0VPagOYEh3bo4WNZcct1LY=</c2pa:manifest></metadata></svg>
