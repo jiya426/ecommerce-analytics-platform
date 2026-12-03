@@ -13,12 +13,9 @@ resources:
       dataset_catalog: ${var.catalog}
       dataset_schema: gold_layer
       embed_credentials: false
+      # dev: engineers only (analysts and viewers have no access to the dev catalog).
+      # staging / prod: the target-level CAN_VIEW for all workspace users also applies, so
+      # analysts and viewers can open it there; what data they see is decided by Unity Catalog.
       permissions:
         - group_name: ecom_engineers
-          level: CAN_READ
-        - group_name: ecom_analysts_electronics
-          level: CAN_READ
-        - group_name: ecom_analysts_appliances
-          level: CAN_READ
-        - group_name: ecom_business_viewers
           level: CAN_READ

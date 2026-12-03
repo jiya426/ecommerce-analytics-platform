@@ -82,3 +82,25 @@ def test_governance_statements_are_idempotent():
     assert statements[0].startswith("CREATE TABLE IF NOT EXISTS")
     assert "WHERE NOT EXISTS" in statements[1]
     assert all(s.startswith("CREATE OR REPLACE FUNCTION") for s in statements[2:])
+
+
+def test_table_grants_cover_analysts_and_viewers():
+    grants = security.table_grants()
+    for group in security.ANALYST_GROUPS:
+        assert {t for t, g in grants if g == group} == set(security.ANALYST_TABLES)
+    assert {t for t, g in grants if g == security.VIEWER_GROUP} == {
+        "agg_daily_kpis",
+        "agg_hourly_kpis",
+    }
+    assert ("fact_events", "ecom_analysts_electronics") not in grants
+
+
+def test_grant_statements_are_select_only_and_skip_dev():
+    statements = security.grant_statements("ecommerce_analytics_prod")
+    assert all(
+        s.startswith("GRANT SELECT ON TABLE ecommerce_analytics_prod.gold_layer.")
+        for s in statements
+    )
+    assert len(statements) == len(security.table_grants())
+    assert not security.grants_apply_to("ecommerce_analytics_dev")
+    assert security.grants_apply_to("ecommerce_analytics_staging")
