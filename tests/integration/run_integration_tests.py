@@ -31,6 +31,7 @@
 # MAGIC | IT-22 | Column masks attached to customer_metrics user_id and email |
 # MAGIC | IT-23 | Running identity (owner/automation) sees real, unmasked user_ids |
 # MAGIC | IT-24 | Gold PK/FK declared; keys unique, not null; FK values exist |
+# MAGIC | IT-25 | Analyst / viewer SELECT grants present on curated Gold tables (staging/prod) |
 
 # COMMAND ----------
 
@@ -44,6 +45,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.getcwd(), "..", "..", "src"))
 from pyspark.sql import functions as F  # noqa: E402
 
 from ecommerce_analytics.aggregations.star_schema import FOREIGN_KEYS, PRIMARY_KEYS  # noqa: E402
+from ecommerce_analytics.governance import security  # noqa: E402
 from ecommerce_analytics.transformations.silver import EVENT_KEY_COLUMNS, event_id  # noqa: E402
 
 for name, default in [
@@ -384,6 +386,22 @@ check(
     not key_problems,
     key_problems or sorted(PRIMARY_KEYS),
 )
+
+# COMMAND ----------
+
+# IT-25: access as code. The apply_access_grants task must have (re)applied every grant.
+if security.grants_apply_to(catalog):
+    missing = []
+    for table, group in security.table_grants():
+        rows = spark.sql(f"SHOW GRANTS ON TABLE {GOLD}.{table}").collect()
+        if not any(r[0] == group and r[1] == "SELECT" and r[2] == "TABLE" for r in rows):
+            missing.append(f"{group} on {table}")
+    check(
+        "IT-25",
+        "Analyst / viewer table grants present",
+        not missing,
+        missing or f"{len(security.table_grants())} grants present",
+    )
 
 # COMMAND ----------
 

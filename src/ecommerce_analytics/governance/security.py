@@ -167,3 +167,42 @@ SELECT uuid() WHERE NOT EXISTS (SELECT 1 FROM {salt_table})
         email_mask_function_sql(catalog),
         user_id_mask_function_sql(catalog),
     ]
+
+
+# ---------------------------------------------------------------- table grants (access as code)
+# Grants on pipeline-managed tables are lost when the pipeline rebuilds a table (for example
+# after a schema change), and in a brand-new environment the tables do not exist until the
+# first pipeline run. The orchestration job therefore re-applies them after every refresh
+# (task apply_access_grants) in staging and prod. Catalog and schema privileges (USE CATALOG,
+# USE SCHEMA) are granted once in setup/security_policies.sql and are not affected.
+GOLD_SCHEMA = "gold_layer"
+ANALYST_TABLES = (
+    "product_performance",
+    "customer_metrics",
+    "dim_product",
+    "dim_date",
+    "agg_daily_kpis",
+    "agg_hourly_kpis",
+)
+VIEWER_GROUP = "ecom_business_viewers"
+VIEWER_TABLES = ("agg_daily_kpis", "agg_hourly_kpis")
+
+
+def table_grants() -> list:
+    """(table, group) pairs that must hold SELECT in staging and prod."""
+    grants = [(table, group) for group in ANALYST_GROUPS for table in ANALYST_TABLES]
+    grants += [(table, VIEWER_GROUP) for table in VIEWER_TABLES]
+    return grants
+
+
+def grant_statements(catalog: str) -> list:
+    catalog = validate_catalog(catalog)
+    return [
+        f"GRANT SELECT ON TABLE {catalog}.{GOLD_SCHEMA}.{table} TO `{group}`"
+        for table, group in table_grants()
+    ]
+
+
+def grants_apply_to(catalog: str) -> bool:
+    """Analysts and viewers have no access to dev, so grants are only applied elsewhere."""
+    return not validate_catalog(catalog).endswith("_dev")

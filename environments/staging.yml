@@ -18,3 +18,4 @@ targets:
       catalog: ecommerce_analytics_staging
       run_quality_probe: "true"
       expect_dev_access_denied: "true"
+      orchestration_performance_target: PERFORMANCE_OPTIMIZED

@@ -54,3 +54,9 @@ variables:
     description: SQL warehouse that runs the dashboard queries (looked up by name).
     lookup:
       warehouse: Serverless Starter Warehouse
+  orchestration_performance_target:
+    description: >
+      Serverless performance mode of the orchestration job (and the pipeline it runs).
+      PERFORMANCE_OPTIMIZED starts in under a minute (freshness SLA); STANDARD costs less
+      but waits 4-6 minutes for compute.
+    default: STANDARD
