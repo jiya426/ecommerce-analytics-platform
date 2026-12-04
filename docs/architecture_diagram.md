@@ -49,7 +49,7 @@ All three diagrams are generated from the repository and from Unity Catalog meta
 4. **Gold:** the validated stream feeds `fact_events` and the SCD2 product history; dimensions,
    marts and aggregates are built from the fact. Row filter and masks are attached in the
    pipeline definition.
-5. **Validate:** 25 integration checks, data-quality / freshness monitor, alerts.
+5. **Validate:** integration checks (25 staging / 21 prod), data-quality / freshness monitor, alerts.
 6. **Consume:** dashboard, SQL, lineage and audit.
 
 ## 3. Data model (Gold star schema)

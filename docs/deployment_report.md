@@ -5,7 +5,7 @@
 | Trigger | Workflow | Steps | Identity |
 |---|---|---|---|
 | Pull request to `main` | `ci.yml` | ruff lint + format check → pytest (unit) → `bundle validate` for dev, staging, prod | SP via OIDC (`pull_request` subject) |
-| Merge to `main` | `deploy.yml` → **staging** | show identity → validate → deploy → smoke test → run `medallion_orchestration` (incl. 25 integration checks and monitor) → summary | SP via OIDC (`environment:staging`) |
+| Merge to `main` | `deploy.yml` → **staging** | show identity → validate → deploy → smoke test → run `medallion_orchestration` (incl. integration checks and monitor) → summary | SP via OIDC (`environment:staging`) |
 | Tag `v*.*.*` | `deploy.yml` → **prod** | same steps after a **manual approval** in the `prod` environment | SP via OIDC (`environment:prod`) |
 | Docs-only change (`docs/**`, `*.md`) | none | no deployment (saves credit) | |
 
@@ -30,9 +30,25 @@ CI ran on every pull request (#1–#13), all green before merge.
 
 ## Prod
 
-Release `v1.0.0`: tag on `main` → GitHub `prod` environment approval → deploy and first
-orchestration run as the SP (initial backfill of 109.95M rows into `ecommerce_analytics_prod`,
-replay prepared, grants applied, integration tests). Status: *to be completed at release*.
+Release `v1.0.0` (Deploy #10, commit `231951b`, 3 Dec 2026): tag on `main` → GitHub `prod`
+environment approval by the owner → deploy and first orchestration run as the SP into
+`ecommerce_analytics_prod`.
+
+| Check | Result |
+|---|---|
+| GitHub `prod` approval gate | approved, comment "Release v1.0.0 approved after staging verification" |
+| Deploy job | success, 21 min 28 s (workflow total 1 h 6 min incl. waiting for approval) |
+| First orchestration run (as the SP, performance-optimized) | success, 13 min 48 s |
+| Integration tests | **ALL 21 INTEGRATION CHECKS PASSED** (IT-08–IT-11 skipped by design, see below) |
+| `apply_access_grants` | APPLIED 14 table grants on `ecommerce_analytics_prod` |
+| Row filter on the prod dashboard | `analyst.electronics` sees electronics only |
+| Orchestration schedule | hourly, **paused** (no unattended spend) |
+
+Prod runs 21 checks instead of 25: the quality probe (IT-08–IT-11) injects synthetic bad rows,
+and `environments/prod.yml` sets `run_quality_probe: "false"` so production never receives
+test data. The same rules are proven in dev and staging with identical code.
+
+Evidence: `docs/evidence/9-01` … `9-05`.
 
 ## Rollback
 

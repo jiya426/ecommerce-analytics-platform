@@ -1,26 +1,25 @@
 # Readiness report
 
-Snapshot before release `v1.0.0` (3 Dec 2026).
+Snapshot after release `v1.0.0` (4 Dec 2026).
 
 ## Summary
 
 | Area | Status |
 |---|---|
 | Platform foundation (Azure, Unity Catalog, storage, SP, policies) | ready |
-| CI/CD and bundles (dev, staging) | ready: 9 staging deploys, 13 CI runs |
-| Pipeline (Bronze → Silver → Gold) | ready: 25/25 checks in staging, freshness 82 s |
+| CI/CD and bundles (dev, staging, prod) | ready: 9 staging deploys, 1 prod release, 14 CI runs |
+| Pipeline (Bronze → Silver → Gold) | ready: 25/25 checks in staging, 21/21 in prod, freshness 82 s |
 | Security (RLS, CLS, masking, audit) | ready: alert e-mail delivery open |
 | Delta & performance | ready: −57.5 % latency |
 | Dashboard | ready: deployed by the bundle, per-viewer security |
 | Documentation | ready |
-| Prod | pending: release `v1.0.0` |
+| Prod | live: `v1.0.0` (Deploy #10), 21/21 checks, 14 grants, schedule paused |
 | Demo | pending: rehearsal |
 
 ## Open items
 
 | Item | Impact | Plan |
 |---|---|---|
-| Release `v1.0.0` to prod | required by the submission checklist ("deploy to dev/prod") | tag → approve → verify 25/25 checks and grants in prod |
 | Alert e-mail verification (A-SEC-02) | alert fires; e-mail not delivered | resend verification, confirm, test the action group |
 | Demo rehearsal | 20-minute limit | follow `demo_script.md`; capture before / after screenshots as fallback |
 
