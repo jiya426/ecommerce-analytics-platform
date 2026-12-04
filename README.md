@@ -11,7 +11,7 @@ Bundles and GitHub Actions.
 
 | | |
 |---|---|
-| Source → Bronze → Silver reconciliation | exact, checked on every run (25 integration checks in staging/prod) |
+| Source → Bronze → Silver reconciliation | exact, checked on every run (integration checks: 25 in staging, 21 in prod) |
 | Freshness (new file → Gold) | **82 s** in staging (target 300 s) |
 | OPTIMIZE + liquid clustering | **−57.5 %** query latency on the SQL warehouse; 94–99.8 % fewer files read |
 | Security | row filter per analyst group, masked PII, least-privilege groups per environment, audit in Log Analytics |

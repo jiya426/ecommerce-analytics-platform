@@ -26,10 +26,12 @@ Status legend: **Verified** = passed with evidence; **Implemented** = built, evi
 
 Result: green on every pull request (CI runs #1–#13).
 
-## 3. Integration tests (25 checks)
+## 3. Integration tests (25 checks: dev 23, staging 25, prod 21)
 
 Latest staging run (Deploy #9, 3 Dec 2026): **ALL 25 INTEGRATION CHECKS PASSED**. Dev runs 23
-(IT-12 and IT-25 apply only to staging / prod).
+(IT-12 and IT-25 apply only to staging / prod). Prod (release `v1.0.0`, Deploy #10): **ALL 21
+INTEGRATION CHECKS PASSED**; IT-08–IT-11 are skipped because the quality probe is disabled in prod
+(no synthetic data in production).
 
 | ID | Check | Latest staging result |
 |---|---|---|

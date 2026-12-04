@@ -81,7 +81,8 @@ and pipelines policies govern any classic fallback. See `setup/compute_policies/
    (IT-12 and IT-25 run only in staging/prod).
 4. Staging: open a PR → CI green → merge → GitHub Actions deploys and runs the orchestration as the
    SP. Expected: *ALL 25 INTEGRATION CHECKS PASSED*, freshness PASS.
-5. Prod: tag `v1.0.0` on `main` → approve the `prod` environment in GitHub → same checks in prod.
+5. Prod: tag `v1.0.0` on `main` → approve the `prod` environment in GitHub → expected *ALL 21
+   INTEGRATION CHECKS PASSED* (quality probe IT-08–IT-11 disabled in prod) and 14 grants applied.
 
 ## Phase 7: Monitoring and audit
 

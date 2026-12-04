@@ -15,7 +15,7 @@ evidence pending · **P** planned.
 | R-GIT-02 | `databricks.yml`, `resources/*.yml` | `bundle validate` ×3 in CI | CI runs | V |
 | R-GIT-03 | `environments/{dev,staging,prod}.yml` | IT-12 (isolation) | 4.1-05 | V |
 | R-GIT-04 | `.github/workflows/ci.yml`, `deploy.yml` | 13 CI runs, 9 deploys | Actions | V |
-| R-GIT-05 | all assets in Git; tag `v1.0.0` | release | Actions | I (tag at release) |
+| R-GIT-05 | all assets in Git; tag `v1.0.0` | release | Actions, 9-01 | V |
 | R-DP-01 | `src/dlt_pipelines/streaming_pipeline.py` expectations | `test_data_quality.py`, IT-05/06 | 3.x | V |
 | R-DP-02 | Auto Loader flow with checkpoints | replayed hours ingested once (IT-02, IT-04) | 6.5-02 | V |
 | R-DP-03 | schema hints, `addNewColumns`, `_rescued_data` | IT-08 (probe column) | test output | V |
@@ -36,6 +36,6 @@ evidence pending · **P** planned.
 | R-BUS-01 | `customer_metrics`; dashboard page *Customer Journey Analysis* | IT-17 | 6.2-02 | V |
 | R-BUS-02 | `product_performance`; page *Product Performance Metrics* | IT-18 | 6.2-03 | V (inventory = proxy, A-DATA-07) |
 | R-BUS-03 | `agg_hourly_kpis`, `data_freshness`; page *Real-time Business Monitoring* | live refresh | 6.2-04, 6.5-02 | V |
-| R-DEL-01 | PDF repository structure; 46 unit + 25 integration tests | CI, runs | test report | V |
+| R-DEL-01 | PDF repository structure; 46 unit + 25 integration checks (21 in prod) | CI, runs | test report | V |
 | R-DEL-02 | `docs/` | review | this folder | V |
 | R-DEL-03 | `docs/demo_script.md` | rehearsal | | P |

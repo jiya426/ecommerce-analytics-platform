@@ -21,7 +21,7 @@ Status: **V** verified with evidence · **I** implemented, evidence pending · *
 | DABs configuration | all resources, variables, environments | pipeline, 6 jobs, dashboard, permissions, schedules; 13 variables incl. lookups | V |
 | Environment management | dev / staging / prod, isolation, configuration | separate catalogs, containers, identities, performance modes | V |
 | CI/CD pipeline | testing, validation, deployment | CI (lint, unit, validate ×3); CD with smoke + integration tests; prod approval | V |
-| Version control | all assets, commit messages, tags | everything as code; conventional messages; `v1.0.0` | I (tag at release) |
+| Version control | all assets, commit messages, tags | everything as code; conventional messages; `v1.0.0` (Deploy #10, 9-01) | V |
 
 ## Domain 3: Data Processing & Pipeline Development (20)
 
